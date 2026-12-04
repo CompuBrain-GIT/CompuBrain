@@ -1,0 +1,125 @@
+/* ------------------------------------------------------------------
+   Product brand system. Each product card / page receives its brand
+   colour as CSS variables (src/config/product-brands.ts → productTheme).
+   The colour is a controlled accent — bars, borders, highlights, the
+   primary CTA and interactive states — never a page background.
+   A product without a confirmed colour falls back to CompuBrain's accent.
+------------------------------------------------------------------- */
+.rcard--product,
+.product-page {
+  --p-accent: var(--accent);
+  --p-text: var(--accent-text);
+  --p-ink: var(--on-accent);
+}
+.rcard--product.is-themed,
+.product-page.is-themed {
+  --p-accent: var(--product);
+  --p-text: var(--product-text);
+  --p-ink: var(--product-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.rcard--product.is-themed, .product-page.is-themed) {
+    --p-accent: var(--product-on-dark);
+    --p-text: var(--product-text-dark);
+  }
+}
+:root[data-theme='dark'] :is(.rcard--product.is-themed, .product-page.is-themed) {
+  --p-accent: var(--product-on-dark);
+  --p-text: var(--product-text-dark);
+}
+
+/* Logos: supplied artwork, never stretched. Dark mode swaps in the dark version (lettering #DDDDDD,
+   monogram white — public/brand/products/dark/, built by scripts/dark-logos.mjs). */
+.rcard__logo { display: inline-grid; place-items: center; line-height: 0; }
+.profile__logo { display: inline-block; line-height: 0; max-width: 100%; }
+.rcard__logo img,
+.profile__logo img { display: block; width: auto; height: auto; max-width: 100%; object-fit: contain; }
+/* Logo scale follows accel.com/companies: wordmarks about half the tile width, never dominating it */
+.rcard__logo img { max-height: 18px; max-width: min(62%, 190px); }
+.rcard--product.has-mark .rcard__logo { width: auto; }
+.rcard--product.has-mark .rcard__logo img { height: 34px; width: auto; max-width: none; max-height: none; }
+.rcard__logo { width: 100%; justify-items: center; }
+:is(.rcard__logo, .profile__logo) img.logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.rcard__logo, .profile__logo) img.logo-light { display: none; }
+  :root:not([data-theme='light']) :is(.rcard__logo, .profile__logo) img.logo-dark { display: block; }
+}
+:root[data-theme='dark'] :is(.rcard__logo, .profile__logo) img.logo-light { display: none; }
+:root[data-theme='dark'] :is(.rcard__logo, .profile__logo) img.logo-dark { display: block; }
+
+/* Product cards: the brand colour replaces the palette accent bar. Cards with a logo show only the logo —
+   at rest and when open — the product name stays in the markup as an accessible heading only. */
+.rcard--product .rcard__panel::before { background: var(--p-accent); }
+.rcard--product.has-logo .rcard__head { display: grid; justify-items: start; align-content: center; }
+.rcard--product.has-logo .rcard__logo { justify-items: start; }
+.rcard--product.has-logo .rcard__logo img { max-width: min(62%, 190px); }
+.rcard--product.has-logo .rcard__name {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.rcard--product:focus-visible .rcard__panel { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+/* Touch / small screens: the logo sits centred in its row above the summary */
+.rcard--product.has-logo .rcard__head { justify-items: center; text-align: center; }
+.rcard--product.has-logo .rcard__logo { justify-items: center; }
+.rcard--product.has-logo .rcard__inner { text-align: center; }
+
+@media (hover: hover) and (min-width: 768px) {
+  .rcard--product.has-logo .rcard__head { justify-items: center; }
+  .rcard--product.has-logo .rcard__logo { justify-items: center; }
+  .rcard--product.has-logo .rcard__inner { text-align: left; }
+  /* rest: the collapsed summary keeps no padding, so the logo is centred in the whole tile, not 12px high */
+  .rcard--product .rcard__more > .rcard__inner { padding-bottom: 0; transition: padding-bottom 360ms var(--ease); }
+  .rcard--product:is(:hover, :focus-visible, :focus-within, :target) .rcard__more > .rcard__inner { padding-bottom: var(--card-pad); }
+  /* open: the logo moves to the top-left, where the name would be */
+  .rcard--product:is(:hover, :focus-visible, :focus-within) .rcard__head { justify-items: start; text-align: left; }
+  .rcard--product.has-logo:is(:hover, :focus-visible, :focus-within) .rcard__logo { justify-items: start; }
+  .rcard--product.has-logo:is(:hover, :focus-visible, :focus-within) .rcard__logo img { max-height: 18px; }
+  .rcard--product.has-mark:is(:hover, :focus-visible, :focus-within) .rcard__logo img { height: 30px; max-height: none; }
+  .rcard--product:is(:hover, :focus-visible, :focus-within) .rcard__name { color: var(--p-text); }
+  .rcard--product:is(:hover, :focus-visible, :focus-within) .rcard__panel {
+    box-shadow: var(--card-shadow), inset 0 0 0 1px color-mix(in srgb, var(--p-accent) 45%, transparent);
+  }
+  .rcard--product:is(:hover, :focus-visible, :focus-within) .rcard__cta { color: var(--p-text); }
+  .rcard--product:focus-visible .rcard__panel { box-shadow: var(--card-shadow), 0 0 0 3px var(--p-accent); outline: none; }
+}
+
+/* Product page — accents follow the product colour */
+.product-page .profile__identity { color: var(--p-text); }
+.product-page .profile__identity::before {
+  content: ''; width: 10px; height: 10px; border-radius: 2px; background: var(--p-accent); flex: none;
+}
+.profile__visual--product {
+  background: var(--bg-elevated); border-top: 10px solid var(--p-accent);
+}
+/* The logo sits at the exact centre of the panel; the tagline hangs below it (rows: space · logo · space). */
+.profile__brand { display: grid; justify-items: center; grid-template-rows: 1fr auto 1fr; row-gap: 22px; text-align: center; width: 100%; height: 100%; }
+.profile__brand .profile__logo { grid-row: 2; align-self: center; }
+.profile__brand small { grid-row: 3; align-self: start; }
+.profile__logo { padding: 0; }
+.profile__logo img { width: clamp(200px, 30vw, 440px); height: auto; max-height: none; }
+.profile__logo.is-mark img { width: auto; height: clamp(64px, 7vw, 104px); }
+.profile__brand small {
+  font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--text-muted);
+}
+.profile__brand small::before {
+  content: ''; display: block; width: 40px; height: 3px; margin: 0 auto 16px; background: var(--p-accent); border-radius: 2px;
+}
+
+.btn--product { background: var(--p-accent); color: var(--p-ink); border-color: var(--p-accent); }
+.btn--product:hover { background: color-mix(in srgb, var(--p-accent) 86%, var(--text)); }
+.product-page .btn--accent { background: var(--p-accent); color: var(--p-ink); }
+.product-page .btn--accent:hover { background: color-mix(in srgb, var(--p-accent) 86%, var(--text)); }
+.product-page :is(.btn, a):focus-visible { outline-color: var(--p-accent); }
+
+.product-page .block-title::before {
+  content: ''; display: block; width: 32px; height: 4px; margin-bottom: 14px; border-radius: 2px; background: var(--p-accent);
+}
+.product-page .feature-grid > li { transition: box-shadow var(--dur) var(--ease); }
+.product-page .feature-grid > li:hover { box-shadow: inset 0 3px 0 var(--p-accent); }
+.product-page .answer-box { border-left-color: var(--p-accent); }
+.product-page .steps > li::before { color: var(--p-text); }
+.product-page .more a:not(.btn):hover,
+.product-page .aside-card a:hover { color: var(--p-text); text-decoration-color: var(--p-accent); }
+.product-page .faq summary:hover,
+.product-page details[open] > summary { color: var(--p-text); }
+.product-page .showcase__item:is(:hover, :focus-visible) { box-shadow: inset 0 -4px 0 var(--p-accent); }

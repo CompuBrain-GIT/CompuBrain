@@ -1,0 +1,29 @@
+/* Horizontal showcase — Accel's square photo strip */
+.showcase { position: relative; padding-top: clamp(24px, 4vw, 56px); }
+.showcase__track {
+  display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+  padding-inline: var(--gutter); scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.showcase__track::-webkit-scrollbar { display: none; }
+.showcase__item {
+  position: relative; flex: 0 0 auto; width: clamp(220px, 23.2vw, 334px); aspect-ratio: 1; border-radius: var(--radius);
+  overflow: hidden; scroll-snap-align: start; text-decoration: none; color: #fff; background: var(--tone-ink); isolation: isolate;
+}
+.showcase__item picture, .showcase__item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 900ms var(--ease); }
+.showcase__item::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.72)); }
+.showcase__item:hover img { transform: scale(1.05); }
+.showcase__name {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 20px; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); font-weight: 500;
+  letter-spacing: -0.01em; line-height: 1.15;
+}
+.showcase__meta { display: block; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; text-transform: uppercase; color: #ffb48a; margin-bottom: 6px; letter-spacing: 0.02em; }
+
+.showcase__item.is-text::after { display: none; }
+.showcase__controls { display: none; }
+@media (hover: hover) and (min-width: 768px) {
+  .showcase__controls { display: flex; gap: 8px; justify-content: flex-end; padding: 16px var(--gutter) 0; }
+}
+.showcase__controls button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg-elevated); display: grid; place-items: center; }
+.showcase__controls button:hover { border-color: var(--text); }
+.showcase__controls button:disabled { opacity: 0.35; cursor: default; }
+.showcase__item--portrait { aspect-ratio: 4 / 5; width: clamp(200px, 20vw, 300px); }

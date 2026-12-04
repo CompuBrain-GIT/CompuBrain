@@ -1,0 +1,140 @@
+/* ------------------------------------------------------------------
+   Client directory, after Accel's company grid: landscape grey tiles
+   with the name at rest, grouped by industry. Dimensions and the
+   accent bar (static on touch, grows in on hover) come from the
+   shared --card-* tokens, so these tiles match every other card.
+   Mobile-first; the hover reveal is for pointer devices ≥768px.
+------------------------------------------------------------------- */
+
+/* Industry pills: quick filter, scrolls sideways on small screens */
+.industry-pills { margin: -12px 0 8px; }
+.industry-pills ul {
+  display: flex; gap: 8px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain;
+  padding: 2px 2px 12px; scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+}
+@media (min-width: 1024px) {
+  .industry-pills ul { flex-wrap: wrap; overflow: visible; gap: 6px; }
+  .industry-pills button { min-height: 34px; padding: 3px 12px; font-size: 0.8125rem; }
+}
+.industry-pills button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 14px; white-space: nowrap;
+  border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: var(--fs-small);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.industry-pills button span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
+.industry-pills button:hover { border-color: var(--text); }
+.industry-pills button[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.industry-pills button[aria-pressed='true'] span { color: inherit; opacity: 0.75; }
+
+/* Groups — headings in the Accel "Companies (786)" style */
+.directory { padding-bottom: clamp(48px, 6vw, 96px); }
+.directory__group { padding-top: clamp(28px, 3.5vw, 48px); }
+.directory__group[hidden] { display: none; }
+.directory__title {
+  font-size: 1.125rem; font-weight: 500; letter-spacing: 0.0125em;
+  padding-bottom: 16px; margin-bottom: clamp(16px, 2.2vw, 32px); border-bottom: 1px solid var(--line);
+}
+.directory__title .count { color: var(--text-muted); font-weight: 400; margin-left: 6px; }
+
+/* Grid: the shared .card-grid (layout.css) */
+
+/* Card — base (touch and small screens): a static landscape tile */
+.dcard { --dcard-rule: var(--card-bar-rest); position: relative; display: block; height: 100%; border-radius: var(--card-radius); outline: none; }
+.dcard__panel {
+  position: relative; height: 100%; min-height: 88px; display: flex; flex-direction: column; gap: 6px;
+  padding: calc(var(--dcard-rule) + 14px) var(--card-pad) var(--card-pad); background: var(--tile); border-radius: var(--card-radius); overflow: hidden;
+}
+.dcard__panel::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: var(--dcard-rule);
+  background: var(--card-accent, var(--accent)); box-shadow: 0 1px 0 rgb(0 0 0 / 0.06);
+  transition: height 320ms var(--ease);
+}
+.dcard__name {
+  font-size: var(--card-name); font-weight: 500; line-height: 1.3; letter-spacing: -0.01em;
+  overflow-wrap: anywhere; transition: color 320ms var(--ease);
+}
+.dcard__industry { display: none; color: var(--label); font-size: 0.75rem; }
+.dcard__summary { display: none; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.55; margin-bottom: 10px; }
+.dcard__services { display: flex; flex-wrap: wrap; list-style: none; color: var(--text-muted); font-size: 0.8125rem; line-height: 1.5; }
+.dcard__services li:not(:last-child)::after { content: '·'; margin: 0 6px; opacity: 0.7; }
+.dcard:target .dcard__panel, .dcard:focus-visible .dcard__panel { box-shadow: 0 0 0 2px var(--focus); }
+/* tap / keyboard focus on touch: show the summary too */
+.dcard:focus-within .dcard__summary { display: block; }
+
+/* Card — pointer devices ≥768px: Accel reveal */
+@media (hover: hover) and (min-width: 768px) {
+  .dcard { --dcard-rule: 0px; height: auto; aspect-ratio: var(--card-aspect); min-height: var(--card-min-h); z-index: 1; }
+  .dcard__panel {
+    position: absolute; inset: 0 0 auto; min-height: 100%; height: auto; gap: 0;
+    padding: var(--card-pad);
+    transition: background-color 320ms var(--ease), box-shadow 320ms var(--ease);
+  }
+  .dcard__name {
+    flex: none; text-align: center; margin-block: auto;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .dcard__more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 360ms var(--ease), opacity 240ms var(--ease); }
+  .dcard__inner { min-height: 0; overflow: hidden; }
+  .dcard__industry, .dcard__summary { display: block; }
+  .dcard__industry { margin: 10px 0 8px; }
+  .dcard__services { gap: 6px; color: var(--text); font-size: 0.8125rem; padding-bottom: 6px; }
+  .dcard__services li { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; }
+  .dcard__services li::after { content: none !important; }
+
+  /* open */
+  .dcard:is(:hover, :focus-visible, :focus-within) { z-index: 20; }
+  .dcard:is(:hover, :focus-visible, :focus-within) .dcard__panel { --dcard-rule: var(--card-bar); background: var(--bg-elevated); box-shadow: var(--card-shadow); padding-top: calc(var(--dcard-rule) + 20px); padding-bottom: 20px; }
+  .dcard:is(:hover, :focus-visible, :focus-within) .dcard__name { flex: none; text-align: left; margin: 0; -webkit-line-clamp: unset; color: var(--accent-text); }
+  .dcard:is(:hover, :focus-visible, :focus-within) .dcard__more { grid-template-rows: 1fr; opacity: 1; }
+  .dcard:focus-visible .dcard__panel, .dcard:target .dcard__panel { box-shadow: var(--card-shadow), 0 0 0 3px var(--focus); }
+}
+
+/* Services: larger titles on the larger three-column category cards */
+.card-grid--3 .rcard__name { font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem); }
+
+/* Services / Industries listing grids sit just under the page heading */
+.listing-grid { margin-top: clamp(28px, 3.5vw, 48px); }
+
+/* Services: every subcategory, by category (reads top-to-bottom like the mega-menu) */
+.service-index { padding: clamp(56px, 7vw, 104px) 0 clamp(48px, 6vw, 96px); }
+.service-index__columns { columns: 1; column-gap: clamp(24px, 3vw, 48px); }
+@media (min-width: 600px) { .service-index__columns { columns: 2; } }
+@media (min-width: 1000px) { .service-index__columns { columns: 3; } }
+@media (min-width: 1300px) { .service-index__columns { columns: 4; } }
+.service-index__block { break-inside: avoid-column; margin-bottom: 32px; }
+.service-index__block:has(.service-index__group) { break-inside: auto; }
+.service-index__group { break-inside: avoid-column; margin-top: 14px; }
+.service-index h3 { font-size: var(--fs-h3); font-weight: 400; margin-bottom: 10px; }
+.service-index h4 { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; color: var(--label); margin-bottom: 4px; }
+.service-index a { text-decoration: none; }
+.service-index a:hover { text-decoration: underline; }
+.service-index__list { list-style: none; }
+.service-index__list li { padding: 3px 0; color: var(--text-muted); }
+.service-index__list a { color: var(--text-muted); }
+.service-index__list a:hover { color: var(--text); }
+
+/* Services directory: every category, then its sub-service cards (Accel "Companies (n)" headings) */
+.service-directory { padding-bottom: clamp(48px, 6vw, 96px); }
+.svc-section { padding-top: clamp(40px, 5vw, 80px); scroll-margin-top: calc(var(--header-h) + 16px); }
+.svc-section__head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px;
+  padding-bottom: clamp(14px, 1.6vw, 22px); margin-bottom: clamp(20px, 2.6vw, 36px); border-bottom: 1px solid var(--line);
+}
+.svc-section__title { font-size: var(--fs-h2); font-weight: 300; letter-spacing: -0.01em; line-height: 1.2; min-width: 0; }
+.svc-section__title .count,
+.svc-group__title .count { color: var(--text-muted); font-weight: 300; }
+.svc-section__link {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: var(--fs-body);
+  white-space: nowrap;
+}
+.svc-section__link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.svc-section__link svg { transition: transform var(--dur) var(--ease); }
+.svc-section__link:hover svg { transform: translateX(3px); }
+@media (max-width: 599px) { .svc-section__link { white-space: normal; } }
+.svc-group + .svc-group { margin-top: clamp(28px, 3.5vw, 48px); }
+.svc-group__title {
+  font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em;
+  margin-bottom: 16px;
+}
+.svc-group__title a { text-decoration: none; color: var(--label); }
+.svc-group__title a:hover { text-decoration: underline; }

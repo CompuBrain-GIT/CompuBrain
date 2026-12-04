@@ -1,0 +1,126 @@
+import type { SaasEntry } from '@/types/content';
+
+/**
+ * CompuBrain's 11 in-house products, in the approved order. Brand colours and logos live in
+ * src/config/product-brands.ts. Pages are served at /products/<slug>/; the old /saas/ URLs 301 there.
+ */
+export const saasProducts: SaasEntry[] = [
+  {
+    slug: 'workwall',
+    name: 'WorkWall',
+    category: 'Sales ERP',
+    tagline: 'Track Every Lead, Master Every Deal.',
+    summary: 'A custom-made ERP for pre-sales and sales operations: lead timelines, transactions, follow-up reminders and audit logs in one place.',
+    audience: 'Sales and finance teams',
+    visual: { tone: 'white' },
+    legacy: ['/workwall.html'],
+    externalUrl: 'https://workwall.xyz/',
+  },
+  {
+    slug: 'commune',
+    name: 'Commune',
+    category: 'Real estate documentation',
+    tagline: 'A secured cloud-based data locker.',
+    summary: 'A secure real-estate document hub where developers share contracts, deeds and permits with buyers through a 2FA-protected client portal.',
+    audience: 'Real-estate developers and their buyers',
+    visual: { tone: 'orange' },
+    legacy: ['/commune.html'],
+  },
+  {
+    slug: 'care',
+    name: 'Care',
+    category: 'Customer care & complaints',
+    tagline: 'Every complaint logged, assigned and closed.',
+    summary: 'A customer-care desk for real-estate developers that logs pre-possession, possession and society complaints as tickets, tracks each one to closure and reports on it.',
+    audience: 'Real-estate developers, CRM teams and housing societies',
+    visual: { tone: 'stone' },
+  },
+  {
+    slug: 'footfall',
+    name: 'FootFall',
+    category: 'Visitor data capture',
+    tagline: 'Every visitor, captured and followed up.',
+    summary: 'Visitor and event data capture for site visits, showrooms and events that syncs leads to DigiDend and follow-ups to NetworkKing.',
+    audience: 'Events, real-estate site visits and showrooms',
+    visual: { tone: 'sage' },
+    legacy: ['/footfall.html'],
+  },
+  {
+    slug: 'digidend',
+    name: 'DigiDend',
+    category: 'Lead management',
+    tagline: 'Capture Leads, Close Deals, Effortlessly.',
+    summary: 'A micro CRM and unified lead funnel that brings enquiries from website forms, Facebook, Instagram and Google Ads into one dashboard.',
+    audience: 'Any business with digital lead sources',
+    visual: { tone: 'ink' },
+    legacy: ['/digidend.html'],
+    externalUrl: 'https://digidend.in/',
+  },
+  {
+    slug: 'social-media-3-0',
+    name: 'Social Media 3.0',
+    category: 'Social content ownership',
+    tagline: 'Your social posts, on your own website.',
+    summary: 'Pulls a brand’s Facebook, X and Instagram posts onto its own website as searchable, SEO-friendly pages, with daily sync and a backup. Formerly Social Media 2.0.',
+    audience: 'Local businesses, enterprises, public figures and brands',
+    visual: { tone: 'sand' },
+    legacy: ['/social/', '/social/package/', '/social/wall/'],
+    externalUrl: 'https://socialmediaurl.com/',
+  },
+  {
+    slug: 'cortal',
+    name: 'Cortal',
+    category: 'Personalised communication',
+    tagline: 'Communicate Smart, Connect Fast.',
+    summary: 'Template-based email and WhatsApp communication with an industry template library, previews, AI template suggestions and bulk sending.',
+    audience: 'Client-facing teams',
+    visual: { tone: 'navy' },
+    legacy: ['/cortal.html'],
+    externalUrl: 'https://cortal.in/',
+  },
+  {
+    slug: 'probroker',
+    name: 'ProBroker',
+    category: 'Channel partner management',
+    tagline: 'United Brokers, Track Success.',
+    summary: 'A broker collaboration dashboard with individual logins, project status, client interaction logs and media kits for channel partners.',
+    audience: 'Real-estate developers, brokers, channel partners and dealers',
+    visual: { tone: 'lime' },
+    legacy: ['/probroker.html'],
+  },
+  {
+    slug: 'docbot',
+    name: 'DocBot',
+    category: 'Document automation',
+    tagline: 'An automated document generator.',
+    summary: 'Document automation that fills agreements, sales and lead documents from basic inputs and exports them to PDF or Word.',
+    audience: 'Real estate, sales and paperwork-heavy teams',
+    visual: { tone: 'yellow' },
+    legacy: ['/docbot.html'],
+  },
+  {
+    slug: 'networkking',
+    name: 'NetworkKing',
+    category: 'Bulk messaging',
+    tagline: 'Reach Far, Connect Fast.',
+    summary: 'One platform to broadcast SMS, WhatsApp and email, with audience segmentation, scheduling, templates and delivery analytics.',
+    audience: 'Businesses running campaigns, events and customer updates',
+    visual: { tone: 'green' },
+    legacy: ['/networkking.html'],
+  },
+  {
+    slug: 'ticket-window',
+    name: 'Ticket Window',
+    category: 'Ticketing & support',
+    tagline: 'Resolve Swiftly, Delight Always.',
+    summary: 'A ticketing system that centralises email, chat and call enquiries with priorities, auto-assignment and resolution reports — also used for event ticketing.',
+    audience: 'Support teams and event organisers',
+    visual: { tone: 'ink' },
+    legacy: ['/ticketing-window.html'],
+  },
+];
+
+/** The Products section (formerly SaaS). */
+export const productsPath = '/products/';
+export const saasHref = (slug: string) => `/products/${slug}/`;
+export const getSaas = (slug: string) => saasProducts.find((p) => p.slug === slug);

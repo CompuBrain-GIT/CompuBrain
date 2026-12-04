@@ -1,0 +1,6 @@
+{
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "editor.formatOnSave": true,
+  "files.exclude": { "dist": false, "dist-ssr": true },
+  "search.exclude": { "dist": true, "dist-ssr": true, "public/images": true }
+}

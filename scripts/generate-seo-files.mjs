@@ -144,19 +144,24 @@ await fs.writeFile(
 );
 
 /* ---------------- Security headers ---------------- */
-/* Google Analytics 4 (gtag.js) needs these extra sources; the inline gtag snippet is hashed below. */
+/* Third-party analytics and voice-agent scripts need these CSP sources. */
 const GA_SCRIPT = 'https://www.googletagmanager.com';
 const GA_COLLECT = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
+const CLARITY_SCRIPT = 'https://www.clarity.ms';
+const CLARITY_COLLECT = 'https://*.clarity.ms https://c.bing.com';
+const VOICE_AGENT = 'https://sunai.hypervect.com';
 const indexHtml = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
-const inlineScripts = [...indexHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((x) => x[1]);
+const inlineScripts = [...indexHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
+  .filter(([, attributes]) => !/\bsrc\s*=/.test(attributes))
+  .map(([, , body]) => body);
 const hashes = inlineScripts.map((s) => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`);
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${hashes.join(' ')} ${GA_SCRIPT}`.trim(),
+  `script-src 'self' ${hashes.join(' ')} ${GA_SCRIPT} ${CLARITY_SCRIPT} ${VOICE_AGENT}`.trim(),
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: ${GA_COLLECT}`,
+  `img-src 'self' data: ${GA_COLLECT} ${CLARITY_COLLECT}`,
   "font-src 'self'",
-  `connect-src 'self' ${GA_COLLECT}`,
+  `connect-src 'self' ${GA_COLLECT} ${CLARITY_COLLECT} ${VOICE_AGENT}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

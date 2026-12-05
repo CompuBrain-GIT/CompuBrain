@@ -1,4 +1,4 @@
-import { heroBrands } from '@/data/hero-brands';
+import { heroBrands, HERO_SLIDE_COUNT } from '@/data/hero-brands';
 import { StoryCard } from '@/components/sections/StoryCard';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { graph, organizationSchema, websiteSchema, webPageSchema, type PageMeta } from '@/lib/seo';
@@ -26,7 +26,7 @@ export default function HomePage() {
               a <span className="hero__mark">better</span> place
             </span>
           </h1>
-          <StoryCard stories={heroBrands} />
+          <StoryCard brands={heroBrands} count={HERO_SLIDE_COUNT} />
         </div>
       </section>
 

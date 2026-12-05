@@ -9,10 +9,13 @@ interface Props {
   priority?: boolean;
   className?: string;
   title?: string;
+  /** override the default (lazy unless `priority`), e.g. to fetch a carousel's next slide ahead of time */
+  loading?: 'eager' | 'lazy';
+  onError?: () => void;
 }
 
 /** <picture> with AVIF + WebP sources, explicit dimensions (no CLS) and lazy loading by default. */
-export function ResponsiveImage({ image, alt, sizes, priority = false, className, title }: Props) {
+export function ResponsiveImage({ image, alt, sizes, priority = false, className, title, loading, onError }: Props) {
   const asset = images[image];
   const set = (ext: string) => asset.widths.map((w) => `${asset.base}-${w}w.${ext} ${w}w`).join(', ');
   return (
@@ -25,9 +28,10 @@ export function ResponsiveImage({ image, alt, sizes, priority = false, className
         title={title}
         width={asset.width}
         height={asset.height}
-        loading={priority ? 'eager' : 'lazy'}
+        loading={loading ?? (priority ? 'eager' : 'lazy')}
         decoding={priority ? 'sync' : 'async'}
         fetchPriority={priority ? 'high' : 'auto'}
+        onError={onError}
       />
     </picture>
   );

@@ -21,6 +21,22 @@
   padding-bottom: clamp(24px, 4vw, 56px);
 }
 
+/* Phones and tablets: the stacked headline + card + pager can be taller than the screen (small or
+   landscape phones), so the fixed heights above become minimums: the hero still fills the first
+   screen, but grows instead of letting the slider run over the footer. */
+@media (max-width: 1023.98px) {
+  .hero {
+    height: auto !important;
+    min-height: calc(100vh - 100px);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    min-height: calc(100vh - 72px);
+  }
+}
+
 .hero__grid {
   display: grid;
   gap: clamp(28px, 5vw, 40px);
@@ -83,6 +99,36 @@
     width: 100%;
     max-width: 440px;
   }
+}
+
+/* Slider: the cards sit on top of each other in a card-shaped window and slide sideways (StoryCard.tsx
+   sets each card's translate). pan-y keeps vertical page scrolling native while horizontal swipes
+   move the cards. */
+.story-viewport {
+  position: relative;
+  aspect-ratio: 656 / 784;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.story-viewport .story-card {
+  position: absolute;
+  inset: 0;
+  transition: transform 600ms var(--ease);
+  will-change: transform;
+}
+
+.story-viewport.is-dragging {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.story-viewport img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
 .story-card picture,

@@ -12,6 +12,7 @@
 import sharp from 'sharp';
 import potrace from 'potrace';
 import fs from 'node:fs/promises';
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -21,6 +22,75 @@ const SRC = path.join(root, 'assets-source');
 const OUT_IMG = path.join(root, 'public/images');
 const OUT_BRAND = path.join(root, 'public/brand');
 const trace = promisify(potrace.trace);
+
+/**
+ * Homepage hero cards: artwork supplied by the client in /HeroImage (656×784, 5 Dec 2026).
+ * slug (matches src/data/hero-brands.ts) → source filename exactly as it is in the folder.
+ * Several filenames differ from the brand name, so this map is explicit rather than derived.
+ */
+const HERO_SOURCES = {
+  'lotte-india': ['Lotte india.jpg', 'fmcg'],
+  'kandoi-bhogilal-mulchand': ['Kandoi Bhogilal Mulchand.jpg', 'food-beverage'],
+  'sun-builders': ['Sun Builders.jpg', 'real-estate'],
+  'zydus-life': ['Zydus Life.jpg', 'pharmaceutical'],
+  'style-audit': ['Style Audit by Jaina Lalbhai.jpg', 'fashion'],
+  'kbg-club': ['KBG Club.jpg', 'hospitality'],
+  'sharpex': ['Sharpex.jpg', 'manufacturing'],
+  'adani-spices': ['Adani Spices.jpg', 'fmcg'],
+  'gujarat-police': ['GUJARAT POLICE.jpg', 'government'],
+  'jyoti': ['Jyoti.jpg', 'engineering'],
+  'rajoo': ['Rajoo.jpg', 'engineering'],
+  'mamata': ['MAMATA.jpg', 'engineering'],
+  'the-comedy-factory': ['The Comedy Factory.jpg', 'entertainment'],
+  'pancham-na-garba': ['PACHAM NA GARBA.jpg', 'events'],
+  'arvind-limited': ['Arvind Limited.jpg', 'manufacturing'],
+  'suryam': ['Suryam.jpg', 'real-estate'],
+  'patang-hotel': ['PATANG.jpg', 'hospitality'],
+  'ama': ['AMA.jpg', 'education'],
+  'mb-phenix': ['MB PHENIX.jpg', 'engineering'],
+  'kd-hospital': ['KD Hospital.jpg', 'healthcare'],
+  'zydus-hospital': ['Zydus Hospital.jpg', 'healthcare'],
+  'messe-dusseldorf': ['Messe Düsseldorf.jpg', 'events'],
+  'the-golden-time': ['The Golden Time.jpg', 'retail'],
+  'raw-collabrative': ['Raw Collabrative.jpg', 'events'],
+  'accur8-diamonds': ['Accur8 Diamonds.jpg', 'manufacturing'],
+  'cid-crime-railways': ['CID Crime & Railways.jpg', 'government'],
+  'hof': ['HOF.jpg', 'manufacturing'],
+  'sheth-opticals': ['Sheth Opticals.jpg', 'retail'],
+  'jannock-films': ['Jannock Films.jpg', 'entertainment'],
+  'gala-infra': ['Gala Infra.jpg', 'real-estate'],
+  'chitra': ['Chitra.jpg', 'media-advertising'],
+  'parth-oza': ['Parth Oza.jpg', 'individual'],
+  'indigo-art-museum': ['indigo art museum.jpg', 'not-for-profit'],
+  'havmor': ['Havmor.jpg', 'food-beverage'],
+  'pramukh-group': ['PRAMUKH Group.jpg', 'engineering'],
+  'chiripal': ['Chiripal.jpg', 'engineering'],
+  'balaji-waffers': ['balaji waffers.jpg', 'fmcg'],
+  'cliantha-research': ['Cliantha Research.jpg', 'pharmaceutical'],
+  'apex-hospital': ['Apex Hospital.jpg', 'healthcare'],
+  'pensol': ['Pensol.jpg', 'manufacturing'],
+  'big-box': ['BIG BOX.jpg', 'entertainment'],
+  'madhubhan': ['Madhubhan.jpg', 'hospitality'],
+  'metrotel': ['Metrotel.jpg', 'engineering'],
+  'bharatiya-janata-party': ['Bharatiya Janata Party.jpg', 'not-for-profit'],
+  'ratnaafin': ['Ratnaafin.jpg', 'finance'],
+};
+
+/**
+ * Resolve a /HeroImage filename to the name actually on disk. Compared in Unicode NFC so that
+ * "Messe Düsseldorf.jpg" matches whether the file system stores the "ü" composed or decomposed (macOS).
+ */
+function heroEntries() {
+  const dir = path.join(root, 'HeroImage');
+  const onDisk = new Map(readdirSync(dir).map((f) => [f.normalize('NFC'), f]));
+  return Object.fromEntries(
+    Object.entries(HERO_SOURCES).map(([slug, [file, industry]]) => {
+      const actual = onDisk.get(file.normalize('NFC'));
+      if (!actual) throw new Error(`HeroImage/${file} (hero brand "${slug}") not found`);
+      return [`hero-brand-${slug}`, [`/HeroImage/${actual}`, `${slug}-${industry}-compubrain-client`, [400, 656]]];
+    }),
+  );
+}
 
 /** key → [source file, descriptive output basename, widths] */
 const PHOTOS = {
@@ -36,17 +106,7 @@ const PHOTOS = {
   'work-lavari': ['featured-work_lavari.webp', 'lavari-comedy-factory-social-website-compubrain', [400, 656]],
   'work-arvind-limited': ['featured-work_arvind-limited.webp', 'arvind-limited-corporate-website-compubrain', [400, 656]],
   'work-jyoti': ['featured-work_jyoti.webp', 'jyoti-cnc-engineering-website-compubrain', [400, 656]],
-  // Homepage hero cards: artwork supplied by the client in /HeroImage (656×784, 27 Nov 2026)
-  'hero-brand-lotte-india': ['/HeroImage/Lotte.jpeg', 'lotte-india-fmcg-compubrain-client', [400, 656]],
-  'hero-brand-style-audit': ['/HeroImage/STYLE AUDIT.jpeg', 'style-audit-by-jaina-lalbhai-compubrain-client', [400, 656]],
-  'hero-brand-zydus-life': ['/HeroImage/ZydusLife.jpeg', 'zydus-life-pharmaceutical-compubrain-client', [400, 656]],
-  'hero-brand-pramukh-group': ['/HeroImage/PRAMUKH.jpeg', 'pramukh-group-real-estate-compubrain-client', [400, 656]],
-  'hero-brand-comedy-factory': ['/HeroImage/LAVARI.jpeg', 'the-comedy-factory-entertainment-compubrain-client', [400, 656]],
-  'hero-brand-arvind-limited': ['/HeroImage/Arvind.jpeg', 'arvind-limited-corporate-compubrain-client', [400, 656]],
-  'hero-brand-kbg-club': ['/HeroImage/KBG.jpeg', 'kbg-club-hospitality-compubrain-client', [400, 656]],
-  'hero-brand-patang-hotel': ['/HeroImage/PatangHotel.jpeg', 'patang-hotel-food-beverage-compubrain-client', [400, 656]],
-  'hero-brand-gujarat-police': ['/HeroImage/GUJARAT POLICE.jpeg', 'gujarat-police-government-compubrain-client', [400, 656]],
-  'hero-brand-jyoti': ['/HeroImage/JYOTI.jpeg', 'jyoti-cnc-engineering-compubrain-client', [400, 656]],
+  ...heroEntries(),
   'hero-arvind': ['slider_arvind-img.png', 'the-arvind-store-responsive-website-mockup', [480, 800, 1238]],
   'hero-gujarat-cyber-crime': ['slider_gujarat-cyber-crime-img.webp', 'gujarat-cyber-crime-mobile-portal-mockup', [480, 800, 1238]],
   'hero-kbg': ['slider_kbg-img.png', 'kbg-club-website-desktop-mockup', [480, 800, 1238]],

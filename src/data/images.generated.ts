@@ -109,8 +109,17 @@ export const images = {
     "width": 656,
     "height": 784
   },
-  "hero-brand-style-audit": {
-    "base": "/images/style-audit-by-jaina-lalbhai-compubrain-client",
+  "hero-brand-kandoi-bhogilal-mulchand": {
+    "base": "/images/kandoi-bhogilal-mulchand-food-beverage-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-sun-builders": {
+    "base": "/images/sun-builders-real-estate-compubrain-client",
     "widths": [
       400,
       656
@@ -127,26 +136,8 @@ export const images = {
     "width": 656,
     "height": 784
   },
-  "hero-brand-pramukh-group": {
-    "base": "/images/pramukh-group-real-estate-compubrain-client",
-    "widths": [
-      400,
-      656
-    ],
-    "width": 656,
-    "height": 784
-  },
-  "hero-brand-comedy-factory": {
-    "base": "/images/the-comedy-factory-entertainment-compubrain-client",
-    "widths": [
-      400,
-      656
-    ],
-    "width": 656,
-    "height": 784
-  },
-  "hero-brand-arvind-limited": {
-    "base": "/images/arvind-limited-corporate-compubrain-client",
+  "hero-brand-style-audit": {
+    "base": "/images/style-audit-fashion-compubrain-client",
     "widths": [
       400,
       656
@@ -163,8 +154,17 @@ export const images = {
     "width": 656,
     "height": 784
   },
-  "hero-brand-patang-hotel": {
-    "base": "/images/patang-hotel-food-beverage-compubrain-client",
+  "hero-brand-sharpex": {
+    "base": "/images/sharpex-manufacturing-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-adani-spices": {
+    "base": "/images/adani-spices-fmcg-compubrain-client",
     "widths": [
       400,
       656
@@ -182,7 +182,322 @@ export const images = {
     "height": 784
   },
   "hero-brand-jyoti": {
-    "base": "/images/jyoti-cnc-engineering-compubrain-client",
+    "base": "/images/jyoti-engineering-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-rajoo": {
+    "base": "/images/rajoo-engineering-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-mamata": {
+    "base": "/images/mamata-engineering-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-the-comedy-factory": {
+    "base": "/images/the-comedy-factory-entertainment-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-pancham-na-garba": {
+    "base": "/images/pancham-na-garba-events-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-arvind-limited": {
+    "base": "/images/arvind-limited-manufacturing-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-suryam": {
+    "base": "/images/suryam-real-estate-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-patang-hotel": {
+    "base": "/images/patang-hotel-hospitality-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-ama": {
+    "base": "/images/ama-education-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-mb-phenix": {
+    "base": "/images/mb-phenix-engineering-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-kd-hospital": {
+    "base": "/images/kd-hospital-healthcare-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-zydus-hospital": {
+    "base": "/images/zydus-hospital-healthcare-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-messe-dusseldorf": {
+    "base": "/images/messe-dusseldorf-events-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-the-golden-time": {
+    "base": "/images/the-golden-time-retail-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-raw-collabrative": {
+    "base": "/images/raw-collabrative-events-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-accur8-diamonds": {
+    "base": "/images/accur8-diamonds-manufacturing-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-cid-crime-railways": {
+    "base": "/images/cid-crime-railways-government-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-hof": {
+    "base": "/images/hof-manufacturing-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-sheth-opticals": {
+    "base": "/images/sheth-opticals-retail-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-jannock-films": {
+    "base": "/images/jannock-films-entertainment-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-gala-infra": {
+    "base": "/images/gala-infra-real-estate-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-chitra": {
+    "base": "/images/chitra-media-advertising-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-parth-oza": {
+    "base": "/images/parth-oza-individual-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-indigo-art-museum": {
+    "base": "/images/indigo-art-museum-not-for-profit-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-havmor": {
+    "base": "/images/havmor-food-beverage-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-pramukh-group": {
+    "base": "/images/pramukh-group-engineering-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-chiripal": {
+    "base": "/images/chiripal-engineering-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-balaji-waffers": {
+    "base": "/images/balaji-waffers-fmcg-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-cliantha-research": {
+    "base": "/images/cliantha-research-pharmaceutical-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-apex-hospital": {
+    "base": "/images/apex-hospital-healthcare-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-pensol": {
+    "base": "/images/pensol-manufacturing-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-big-box": {
+    "base": "/images/big-box-entertainment-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-madhubhan": {
+    "base": "/images/madhubhan-hospitality-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-metrotel": {
+    "base": "/images/metrotel-engineering-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-bharatiya-janata-party": {
+    "base": "/images/bharatiya-janata-party-not-for-profit-compubrain-client",
+    "widths": [
+      400,
+      656
+    ],
+    "width": 656,
+    "height": 784
+  },
+  "hero-brand-ratnaafin": {
+    "base": "/images/ratnaafin-finance-compubrain-client",
     "widths": [
       400,
       656

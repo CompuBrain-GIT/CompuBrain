@@ -1,0 +1,14 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
+await p.goto('http://localhost:4173/saas/', { waitUntil: 'networkidle' });
+let c = p.locator('.rcard').nth(1); await c.scrollIntoViewIfNeeded(); await p.waitForTimeout(800); await c.hover(); await p.waitForTimeout(600);
+let box = await c.boundingBox();
+await p.screenshot({ path: 'reports/saas-grid.png', clip: { x: 0, y: Math.max(0, box.y - 40), width: 1440, height: 700 } });
+await p.goto('http://localhost:4173/', { waitUntil: 'networkidle' });
+const h = p.locator('#saas-title'); await h.scrollIntoViewIfNeeded(); await p.waitForTimeout(1200);
+box = await h.boundingBox();
+await p.screenshot({ path: 'reports/home-saas.png', clip: { x: 0, y: Math.max(0, box.y - 30), width: 1440, height: 760 } });
+await p.goto('http://localhost:4173/saas/digidend/', { waitUntil: 'networkidle' });
+await p.screenshot({ path: 'reports/saas-detail.png' });
+await b.close();

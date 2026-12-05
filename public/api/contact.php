@@ -53,6 +53,36 @@ if ($action === 'verify') {
     $subject = 'Website enquiry: ' . $f['name'] . ($f['topic'] !== '' ? ' — ' . $f['topic'] : '');
     $mailed = deliver($config, $config['mail_to'], $subject, $body, $f['name'], $f['email']);
     if (!$mailed) error_log('Contact form email failed for verified enquiry from ' . $p['phone']);
+
+    // Save to Database (supports both original Contact_Us and Contact_us_new tables)
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $refPage = !empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : ($f['page'] !== '' ? $f['page'] : 'https://compubrain.com/');
+    if (!str_starts_with($refPage, 'http://') && !str_starts_with($refPage, 'https://')) {
+        $refPage = 'https://compubrain.com' . (str_starts_with($refPage, '/') ? $refPage : '/' . $refPage);
+    }
+
+    record_submission_to_db(
+        $config,
+        'Contact_Us',
+        [
+            'Name' => $f['name'],
+            'Email' => $f['email'],
+            'Country_code' => $p['countryCode'],
+            'Contact_no' => $p['mobile'],
+            'Message' => $f['message'],
+            'page' => $refPage,
+            'ip' => $ip,
+            'datetime' => date('Y-m-d H:i:s'),
+        ],
+        [
+            'name' => $f['name'],
+            'email' => $f['email'],
+            'phone' => $p['phone'],
+            'page' => $refPage,
+            'ip' => $ip,
+        ]
+    );
+
     // WhatsApp alert to the team: only after validation + OTP; its failure never blocks the enquiry.
     $alerted = notify_team($config, $f);
     // The enquiry counts as received if it reached the team by email or by WhatsApp.

@@ -5,12 +5,14 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { HeadManager } from '@/components/seo/HeadManager';
 import { useReveal } from '@/lib/useReveal';
+import { useAnalytics } from '@/lib/analytics';
 
 const SearchOverlay = lazy(() => import('./SearchOverlay'));
 
 export function SiteLayout() {
   const [searchOpen, setSearchOpen] = useState(false);
   useReveal();
+  useAnalytics();
   const { hash, pathname } = useLocation();
   // /industries/#legal etc.: client-side navigation doesn't update :target, so open the card by focusing it
   useEffect(() => {

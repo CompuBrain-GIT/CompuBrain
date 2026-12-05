@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
+await p.goto('http://localhost:4173/', { waitUntil: 'networkidle' });
+const c = p.locator('.rcard').nth(1);
+await c.scrollIntoViewIfNeeded(); await p.waitForTimeout(1200);
+await c.hover(); await p.waitForTimeout(600);
+let box = await c.boundingBox();
+await p.screenshot({ path: 'reports/hover-home.png', clip: { x: 0, y: Math.max(0, box.y - 40), width: 1440, height: 640 } });
+const li = p.locator('.client-grid li').nth(2);
+await li.scrollIntoViewIfNeeded(); await p.waitForTimeout(1200); await li.hover(); await p.waitForTimeout(500);
+box = await li.boundingBox();
+await p.screenshot({ path: 'reports/hover-clients.png', clip: { x: 0, y: Math.max(0, box.y - 40), width: 1440, height: 400 } });
+await p.goto('http://localhost:4173/saas/', { waitUntil: 'networkidle' });
+await p.locator('.rcard').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
+box = await p.locator('.rcard').first().boundingBox();
+await p.screenshot({ path: 'reports/hover-saas.png', clip: { x: 0, y: Math.max(0, box.y - 20), width: 1440, height: 700 } });
+await b.close();

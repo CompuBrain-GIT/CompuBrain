@@ -144,16 +144,19 @@ await fs.writeFile(
 );
 
 /* ---------------- Security headers ---------------- */
+/* Google Analytics 4 (gtag.js) needs these extra sources; the inline gtag snippet is hashed below. */
+const GA_SCRIPT = 'https://www.googletagmanager.com';
+const GA_COLLECT = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
 const indexHtml = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
 const inlineScripts = [...indexHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((x) => x[1]);
 const hashes = inlineScripts.map((s) => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`);
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${hashes.join(' ')}`.trim(),
+  `script-src 'self' ${hashes.join(' ')} ${GA_SCRIPT}`.trim(),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  `img-src 'self' data: ${GA_COLLECT}`,
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${GA_COLLECT}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

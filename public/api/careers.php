@@ -131,4 +131,36 @@ if (!deliver($config, $config['careers_mail_to'], "Job application: {$p['name']}
     error_log('Careers delivery failed for verified application from ' . $p['phone']);
     fail(502, 'Your number is verified, but the application could not be delivered. Please email or WhatsApp HR.');
 }
+
+// Save to Database (supports both original Career and Career_new tables)
+$ip = $_SERVER['REMOTE_ADDR'] ?? '';
+$refPage = !empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'https://compubrain.com/careers/';
+if (!str_starts_with($refPage, 'http://') && !str_starts_with($refPage, 'https://')) {
+    $refPage = 'https://compubrain.com' . (str_starts_with($refPage, '/') ? $refPage : '/' . $refPage);
+}
+
+record_submission_to_db(
+    $config,
+    'Career_new',
+    [
+        'Name' => $p['name'],
+        'Email' => $p['email'],
+        'Country_code' => $p['countryCode'],
+        'Contact_no' => $p['mobile'],
+        'Department' => $dept,
+        'Message' => "Experience: {$a['experience']} | Dept: {$dept} | Qualification: {$a['qualification']} | University: {$a['university']}",
+        'uploads' => $attachment['name'],
+        'page' => $refPage,
+        'ip' => $ip,
+        'datetime' => date('Y-m-d H:i:s'),
+    ],
+    [
+        'name' => $p['name'],
+        'email' => $p['email'],
+        'phone' => $p['phone'],
+        'page' => $refPage,
+        'ip' => $ip,
+    ]
+);
+
 respond(200, ['ok' => true]);

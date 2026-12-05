@@ -1,0 +1,31 @@
+import { jsxs, jsx } from "react/jsx-runtime";
+import { i as images } from "../entry-server.js";
+function ResponsiveImage({ image, alt, sizes, priority = false, className, title }) {
+  const asset = images[image];
+  const set = (ext) => asset.widths.map((w) => `${asset.base}-${w}w.${ext} ${w}w`).join(", ");
+  return /* @__PURE__ */ jsxs("picture", { className, children: [
+    /* @__PURE__ */ jsx("source", { type: "image/avif", srcSet: set("avif"), sizes }),
+    /* @__PURE__ */ jsx("source", { type: "image/webp", srcSet: set("webp"), sizes }),
+    /* @__PURE__ */ jsx(
+      "img",
+      {
+        src: `${asset.base}-${asset.width}w.webp`,
+        alt,
+        title,
+        width: asset.width,
+        height: asset.height,
+        loading: priority ? "eager" : "lazy",
+        decoding: priority ? "sync" : "async",
+        fetchPriority: priority ? "high" : "auto"
+      }
+    )
+  ] });
+}
+const imageUrl = (image) => {
+  const a = images[image];
+  return `${a.base}-${a.width}w.webp`;
+};
+export {
+  ResponsiveImage as R,
+  imageUrl as i
+};

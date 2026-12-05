@@ -10,11 +10,11 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 export function Footer() {
   const year = new Date().getFullYear();
-  // The homepage follows accel.com: hero, then only the compact "Get in Touch" bar.
-  const compact = useLocation().pathname === '/';
+  const isHome = useLocation().pathname === '/';
+
   return (
-    <footer className={`site-footer${compact ? ' site-footer--compact' : ''}`}>
-      {!compact && (
+    <footer className="site-footer">
+      {!isHome && (
         <div className="site-footer__directory container">
           <section className="site-footer__about" aria-labelledby="footer-about">
             <Logo className="site-footer__logo" title="" />
@@ -119,7 +119,7 @@ export function Footer() {
             <ThemeToggle />
             <Link to="/careers/">Careers</Link>
             <a href="https://compubrain.com/meet/" target="_blank" rel="noopener noreferrer">
-              Meet online
+              Meeting Rooms
             </a>
             <ul className="site-footer__social">
               {socials.map((s) => (
@@ -141,8 +141,8 @@ export function Footer() {
               </Link>
             ))}
             {/* static crawl files: plain links (not router links) so they open the files themselves */}
-            <a href="/sitemap.xml">XML Sitemap</a>
-            <a href="/robots.txt">Robots.txt</a>
+            {/* <a href="/sitemap.xml">XML Sitemap</a>
+            <a href="/robots.txt">Robots.txt</a> */}
           </div>
         </div>
       </div>

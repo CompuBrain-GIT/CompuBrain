@@ -16,7 +16,7 @@ export interface HeroBrand {
 }
 
 export const heroBrands: HeroBrand[] = [
-  { slug: 'lotte-india', name: 'Lotte India', industry: 'FMCG', url: 'https://www.lotteindia.com/', image: 'hero-brand-lotte-india', imageAlt: 'Lotte Choco Pie pack on a red stage with the Lotte logo' },
+  { slug: 'lotte-india', name: 'Lotte India', industry: 'FMCG', url: 'https://havmor.com/', image: 'hero-brand-lotte-india', imageAlt: 'Lotte Choco Pie pack on a red stage with the Lotte logo' },
   { slug: 'style-audit', name: 'Style Audit by Jaina Lalbhai', industry: 'Fashion & Retail', url: 'https://styleauditbyjainalalbhai.com/', image: 'hero-brand-style-audit', imageAlt: 'Style Audit by Jaina Lalbhai store interior with two women in saris' },
   { slug: 'zydus-life', name: 'Zydus Life', industry: 'Pharmaceutical', url: 'https://zyduslife.com/', image: 'hero-brand-zydus-life', imageAlt: 'Zydus building with its logo under a blue sky' },
   { slug: 'pramukh-group', name: 'Pramukh Group', industry: 'Real Estate', url: 'https://pramukh.com/', image: 'hero-brand-pramukh-group', imageAlt: 'Pramukh residential tower at dusk with the Pramukh logo' },

@@ -49,7 +49,7 @@ function boot(): array
     }
 
     $config = [
-        'interakt_api_key' => '',
+        'interakt_api_key' => 'X25oZFVIUTQzWDdUeW9XdDhEM25FanpmUnU4OFdfNlhmel9iMXhqMFd6RTo=',
         'interakt_endpoint' => 'https://api.interakt.ai/v1/public/message/',
         'otp_template' => 'otp_verification',
         'otp_language' => 'en',
@@ -72,6 +72,11 @@ function boot(): array
         'notify_landing' => 'Contact Us',
         // Optional log file for alert API responses (keep it above the web root); '' = PHP error log.
         'notify_log' => '',
+        // Database credentials (from thankyou.php)
+        'db_server' => '65.0.39.16',
+        'db_username' => 'compubrainnew',
+        'db_password' => 'bFyBLsUdExVQgK62',
+        'db_database' => 'combri_dbcompubrainnew',
     ];
     $configFile = getenv('COMPUBRAIN_CONFIG') ?: dirname(__DIR__, 2) . '/compubrain-config.php';
     if (is_file($configFile)) {
@@ -335,3 +340,79 @@ function deliver(array $config, string $to, string $subject, string $body, strin
     }
     return mail($to, '=?UTF-8?B?' . base64_encode(header_safe($subject)) . '?=', $message, implode("\r\n", $headers));
 }
+
+/**
+ * Saves verified form submissions to the database matching thankyou.php schema.
+ * Stores in both a specific table (e.g. Contact_us_new, Career_new) and `collective_data`.
+ */
+function record_submission_to_db(array $config, string $table, array $data, array $collective): bool
+{
+    $server = (string) ($config['db_server'] ?? '');
+    $user = (string) ($config['db_username'] ?? '');
+    $pass = (string) ($config['db_password'] ?? '');
+    $dbName = (string) ($config['db_database'] ?? '');
+
+    if ($server === '' || $user === '' || $dbName === '') {
+        return false;
+    }
+
+    try {
+        mysqli_report(MYSQLI_REPORT_OFF);
+        $conn = @mysqli_connect($server, $user, $pass, $dbName);
+        if (!$conn) {
+            error_log('DB connection error: ' . mysqli_connect_error());
+            return false;
+        }
+
+        // 1. Create table if not exists & insert into target table
+        $cols = [];
+        $vals = [];
+        $createCols = ["`id` int(11) unsigned NOT NULL auto_increment"];
+        foreach ($data as $col => $val) {
+            $safeCol = preg_replace('/[^\w]/u', '_', (string) $col);
+            $createCols[] = "`{$safeCol}` text NOT NULL";
+            $cols[] = "`{$safeCol}`";
+            $vals[] = "'" . mysqli_real_escape_string($conn, (string) $val) . "'";
+        }
+        $createCols[] = "PRIMARY KEY (`id`)";
+
+        $createSql = "CREATE TABLE IF NOT EXISTS `{$table}` (" . implode(', ', $createCols) . ");";
+        mysqli_query($conn, $createSql);
+
+        $insertSql = "INSERT INTO `{$table}` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ");";
+        mysqli_query($conn, $insertSql);
+
+        // 2. Collective data table (name, email, phone, page, ip, datetime)
+        $collCreate = "CREATE TABLE IF NOT EXISTS `collective_data` (
+            `id` int(11) unsigned NOT NULL auto_increment,
+            `name` varchar(150) NOT NULL,
+            `email` varchar(150) NOT NULL,
+            `phone` varchar(150) NOT NULL,
+            `page` text NOT NULL,
+            `ip` varchar(20) NOT NULL,
+            `datetime` datetime NOT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `email_phone` (`email`, `phone`)
+        );";
+        mysqli_query($conn, $collCreate);
+
+        $safeName = mysqli_real_escape_string($conn, (string) ($collective['name'] ?? ''));
+        $safeEmail = mysqli_real_escape_string($conn, (string) ($collective['email'] ?? ''));
+        $safePhone = mysqli_real_escape_string($conn, (string) ($collective['phone'] ?? ''));
+        $safePage = mysqli_real_escape_string($conn, (string) ($collective['page'] ?? ''));
+        $safeIp = mysqli_real_escape_string($conn, (string) ($collective['ip'] ?? ''));
+        $now = date('Y-m-d H:i:s');
+
+        $collInsert = "INSERT INTO `collective_data` (`name`, `email`, `phone`, `page`, `ip`, `datetime`)
+            VALUES ('{$safeName}', '{$safeEmail}', '{$safePhone}', '{$safePage}', '{$safeIp}', '{$now}')
+            ON DUPLICATE KEY UPDATE `page` = VALUES(`page`), `ip` = VALUES(`ip`), `datetime` = VALUES(`datetime`);";
+        mysqli_query($conn, $collInsert);
+
+        mysqli_close($conn);
+        return true;
+    } catch (\Throwable $e) {
+        error_log('Database record error: ' . $e->getMessage());
+        return false;
+    }
+}
+

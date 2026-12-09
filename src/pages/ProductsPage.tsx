@@ -25,6 +25,7 @@ export default function ProductsPage() {
     <>
       <PageHeading
         title="Products"
+        large
         count={saasProducts.length}
         lede="CompuBrain has built 11 in-house products to take manual work and data loss out of sales, documents, messaging, customer care and support. Every product offers a free demo."
       />

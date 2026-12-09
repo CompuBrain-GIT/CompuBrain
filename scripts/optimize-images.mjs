@@ -16,6 +16,7 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { buildFavicons } from './favicons.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(root, 'assets-source');
@@ -143,7 +144,7 @@ const PHOTOS = {
   'video-lilamani': ['video_lilamani-group-video.webp', 'lilamani-group-live-here-microsite', [400, 812]],
   'video-patang': ['video_patang-hotel-video.webp', 'patang-hotel-client-video-testimonial', [400, 812]],
   'video-weekend-window': ['video_weekend-window-video.webp', 'weekend-window-client-video-testimonial', [400, 812]],
-  'no-awards': ['we-do-not-buy-awards.png', 'compubrain-we-do-not-buy-awards-statement', [480, 800, 1400]],
+  'no-awards': ['we-do-not-buy-awards.jpg', 'compubrain-we-do-not-buy-awards-statement', [480, 800, 1248]],
   'monogram-3d': ['compubrain-monogram-3D.png', 'compubrain-orange-monogram-3d', [320, 640, 860]],
   'person-dushyant-goswami': ['dushyant-goswami.png', 'dushyant-goswami-md-suvidha-projects', [211]],
   'person-khushboo-doshi': ['khushboo-doshi.png', 'khushboo-doshi-md-rajoo-engineers', [211]],
@@ -201,20 +202,8 @@ async function processBrand() {
   const monoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${mono.w} ${mono.h}"><path fill-rule=\"evenodd\" fill="currentColor" d="${mono.d}"/></svg>`;
   await fs.writeFile(path.join(OUT_BRAND, 'compubrain-monogram.svg'), monoSvg);
 
-  // Favicons: orange monogram on near-black rounded tile.
-  const iconSvg = (size, radius) => Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${mono.w} ${mono.w}">` +
-      `<rect width="${mono.w}" height="${mono.w}" rx="${radius * mono.w}" fill="#111110"/>` +
-      `<g transform="translate(${mono.w * 0.17} ${(mono.w - mono.h * 0.66) / 2}) scale(0.66)"><path fill-rule=\"evenodd\" fill="#F26A21" d="${mono.d}"/></g></svg>`,
-  );
-  const faviconSvg = iconSvg(64, 0.2).toString();
-  await fs.writeFile(path.join(root, 'public/favicon.svg'), faviconSvg);
-  for (const s of [48, 96, 192, 512]) {
-    await sharp(iconSvg(s, 0.2)).png().toFile(path.join(root, `public/favicon-${s}x${s}.png`));
-  }
-  await sharp(iconSvg(180, 0)).png().toFile(path.join(root, 'public/apple-touch-icon.png'));
-  await sharp(iconSvg(48, 0.2)).png().toFile(path.join(root, 'public/favicon.ico.png'));
-  await fs.rename(path.join(root, 'public/favicon.ico.png'), path.join(root, 'public/favicon.ico'));
+  // Favicons: built from the supplied "S" mark — see scripts/favicons.mjs.
+  await buildFavicons();
 
   // Open Graph share image 1200x630: white logo on black with tagline.
   const ogLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="760"><path fill-rule=\"evenodd\" fill="#ffffff" d="${word.d}"/><path fill-rule=\"evenodd\" fill="#F26A21" d="${bar.d}"/></svg>`;

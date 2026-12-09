@@ -16,6 +16,7 @@ export default function IndustriesPage() {
     <>
       <PageHeading
         title="Industries"
+        large
         count={industries.length}
         lede="The sectors CompuBrain works in, and the technology, digital, marketing and business solutions we bring to each."
       />

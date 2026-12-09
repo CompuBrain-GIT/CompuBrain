@@ -69,6 +69,7 @@
 .page-heading__title .count { color: var(--text-muted); font-weight: 400; margin-left: 8px; }
 .page-heading__lede { color: var(--text-muted); max-width: 44rem; font-size: var(--fs-body); }
 .page-heading--large .page-heading__title { font-size: var(--fs-display); font-weight: 300; letter-spacing: -0.015em; line-height: 1.12; }
+.page-heading--large .page-heading__title .count { font-size: 0.4em; vertical-align: 0.95em; margin-left: 0.25em; letter-spacing: 0; }
 
 /* Search bar */
 .searchbar { position: relative; display: flex; align-items: center; flex: 1 1 280px; max-width: 420px; }
@@ -113,4 +114,8 @@
 .tag-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
 .tag-list li { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: var(--fs-small); }
 .tag-list a { text-decoration: none; }
+/* social pills (Contact): icon + label centred in the pill */
+.tag-list--social li { display: inline-flex; align-items: center; padding: 0; }
+.tag-list--social a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; line-height: 1; }
+.tag-list--social svg { display: block; flex: none; }
 .tag-list li:has(a):hover { border-color: var(--text); }

@@ -843,9 +843,9 @@ export const images = {
     "widths": [
       480,
       800,
-      1400
+      1248
     ],
-    "width": 1400,
+    "width": 1248,
     "height": 1120
   },
   "monogram-3d": {

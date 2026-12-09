@@ -334,7 +334,7 @@
 
 .metrics>div {
   background: var(--bg);
-  padding: clamp(20px, 3vw, 40px) clamp(4px, 1vw, 16px) clamp(20px, 3vw, 40px) 0;
+  padding: clamp(20px, 3vw, 40px) clamp(8px, 1vw, 16px);
 }
 
 .metrics dt {
@@ -355,6 +355,9 @@
 .metrics>div {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 /* Testimonials */

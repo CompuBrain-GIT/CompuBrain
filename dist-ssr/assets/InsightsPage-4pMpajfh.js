@@ -84,6 +84,7 @@ function InsightsPage() {
       PageHeading,
       {
         title: "Insights",
+        large: true,
         lede: "Answers to the questions businesses ask CompuBrain most — written to be direct, factual and current."
       }
     ),

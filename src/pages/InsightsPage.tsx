@@ -20,6 +20,7 @@ export default function InsightsPage() {
     <>
       <PageHeading
         title="Insights"
+        large
         lede="Answers to the questions businesses ask CompuBrain most — written to be direct, factual and current."
       />
       <div className="container">

@@ -75,9 +75,6 @@
   .rcard--product.has-logo:is(:hover, :focus-visible, :focus-within) .rcard__logo img { max-height: 18px; }
   .rcard--product.has-mark:is(:hover, :focus-visible, :focus-within) .rcard__logo img { height: 30px; max-height: none; }
   .rcard--product:is(:hover, :focus-visible, :focus-within) .rcard__name { color: var(--p-text); }
-  .rcard--product:is(:hover, :focus-visible, :focus-within) .rcard__panel {
-    box-shadow: var(--card-shadow), inset 0 0 0 1px color-mix(in srgb, var(--p-accent) 45%, transparent);
-  }
   .rcard--product:is(:hover, :focus-visible, :focus-within) .rcard__cta { color: var(--p-text); }
   .rcard--product:focus-visible .rcard__panel { box-shadow: var(--card-shadow), 0 0 0 3px var(--p-accent); outline: none; }
 }

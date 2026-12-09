@@ -22,6 +22,7 @@ function ServicesPage() {
       PageHeading,
       {
         title: "Services",
+        large: true,
         count: serviceCategories.length,
         lede: `${serviceCategories.length} service lines and ${subcategoryCount} specialisms — consulting, hosting, websites, marketing, branding, social media, broadcasting and resource hiring — from one Ahmedabad team.`
       }

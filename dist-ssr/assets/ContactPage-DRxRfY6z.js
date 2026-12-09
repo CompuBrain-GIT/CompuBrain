@@ -333,10 +333,9 @@ function ContactPage() {
             /* @__PURE__ */ jsx("a", { href: "https://compubrain.com/meet/", target: "_blank", rel: "noopener noreferrer", children: "CompuBrain meeting rooms" }),
             ". Office hours are not published — call or WhatsApp to confirm a time."
           ] }),
-          /* @__PURE__ */ jsx("ul", { className: "tag-list", style: { marginTop: 20 }, children: socials.map((s) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", style: { display: "inline-flex", gap: 8, alignItems: "center" }, children: [
+          /* @__PURE__ */ jsx("ul", { className: "tag-list tag-list--social", style: { marginTop: 20 }, children: socials.map((s) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", children: [
             /* @__PURE__ */ jsx(SocialIcon, { id: s.id }),
-            " ",
-            s.label
+            /* @__PURE__ */ jsx("span", { children: s.label })
           ] }) }, s.id)) })
         ] })
       ] }) })

@@ -131,11 +131,12 @@ export default function ContactPage() {
                 </a>
                 . Office hours are not published — call or WhatsApp to confirm a time.
               </p>
-              <ul className="tag-list" style={{ marginTop: 20 }}>
+              <ul className="tag-list tag-list--social" style={{ marginTop: 20 }}>
                 {socials.map((s) => (
                   <li key={s.id}>
-                    <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
-                      <SocialIcon id={s.id} /> {s.label}
+                    <a href={s.url} target="_blank" rel="noopener noreferrer">
+                      <SocialIcon id={s.id} />
+                      <span>{s.label}</span>
                     </a>
                   </li>
                 ))}

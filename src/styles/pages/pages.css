@@ -38,8 +38,9 @@
 .choice:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
 .field input[type='file'] { padding: 10px; }
 .form__error { color: var(--label); }
-.stat-row { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 0; margin-top: 28px; border-top: 1px solid var(--line); }
-.stat-row li { padding: 18px 16px 18px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.stat-row { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: 28px; background: var(--line); border-block: 1px solid var(--line); }
+@media (min-width: 768px) { .stat-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stat-row li { padding: clamp(18px, 2vw, 28px) 12px; background: var(--bg); display: grid; gap: 6px; justify-items: center; align-content: center; text-align: center; }
 .stat-row strong { font-size: var(--fs-h2); font-weight: 300; line-height: 1.1; }
 .stat-row span { color: var(--text-muted); font-size: var(--fs-small); }
 

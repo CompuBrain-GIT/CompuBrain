@@ -1,5 +1,5 @@
-import { jsxs, jsx, Fragment } from "react/jsx-runtime";
-import { forwardRef, createElement, useState, useEffect, useRef, lazy, Suspense, StrictMode } from "react";
+import { jsxs, jsx, Fragment as Fragment$1 } from "react/jsx-runtime";
+import { forwardRef, createElement, Fragment, useState, useEffect, useRef, lazy, Suspense, StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { Link, useLocation, NavLink, useMatches, Outlet, ScrollRestoration, createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 /**
@@ -1604,9 +1604,9 @@ const images = {
     "widths": [
       480,
       800,
-      1400
+      1248
     ],
-    "width": 1400,
+    "width": 1248,
     "height": 1120
   },
   "monogram-3d": {
@@ -1654,6 +1654,13 @@ function Logo({ className, title = "CompuBrain" }) {
     }
   );
 }
+function keepHyphenated(text) {
+  const parts = text.split(/(\S*\w-\w\S*)/);
+  if (parts.length === 1) return text;
+  return parts.map(
+    (p, i) => i % 2 === 1 ? /* @__PURE__ */ jsx("span", { style: { whiteSpace: "nowrap" }, children: p }, i) : /* @__PURE__ */ jsx(Fragment, { children: p }, i)
+  );
+}
 function MegaMenu(props) {
   const { item } = props;
   if (!item.columns) return null;
@@ -1665,7 +1672,7 @@ const shellClass = (open, extra) => `mega${open ? " is-open" : ""} ${extra}`;
 function LinkList({ links, onNavigate, className = "mega__list" }) {
   return /* @__PURE__ */ jsx("ul", { className, children: links.map((l) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(Link, { to: l.href, onClick: onNavigate, children: [
     l.label,
-    l.description && /* @__PURE__ */ jsx("span", { className: "mega__desc", children: l.description })
+    l.description && /* @__PURE__ */ jsx("span", { className: "mega__desc", children: keepHyphenated(l.description) })
   ] }) }, l.label)) });
 }
 function TabsMenu({ item, id, open, onNavigate }) {
@@ -1702,7 +1709,7 @@ function TabsMenu({ item, id, open, onNavigate }) {
       /* @__PURE__ */ jsxs("div", { className: "mega__panel-head", children: [
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("p", { className: "mega__panel-title", children: c.heading.label }),
-          c.heading.description && /* @__PURE__ */ jsx("p", { className: "mega__panel-desc", children: c.heading.description })
+          c.heading.description && /* @__PURE__ */ jsx("p", { className: "mega__panel-desc", children: keepHyphenated(c.heading.description) })
         ] }),
         /* @__PURE__ */ jsxs(Link, { className: "mega__explore", to: c.heading.href, onClick: onNavigate, "aria-label": `Explore ${c.heading.label}`, children: [
           "Explore category",
@@ -2703,7 +2710,7 @@ function SiteLayout() {
     }, 60);
     return () => window.clearTimeout(t);
   }, [hash, pathname]);
-  return /* @__PURE__ */ jsxs(Fragment, { children: [
+  return /* @__PURE__ */ jsxs(Fragment$1, { children: [
     /* @__PURE__ */ jsx(HeadManager, {}),
     /* @__PURE__ */ jsx(Header, {}),
     /* @__PURE__ */ jsx("main", { id: "main", tabIndex: -1, children: /* @__PURE__ */ jsx(Outlet, {}) }),
@@ -2740,7 +2747,7 @@ const routes = [
     Component: SiteLayout,
     children: [
       { index: true, lazy: page(() => import("./assets/HomePage-Ij4m9B5P.js")) },
-      { path: "services", lazy: page(() => import("./assets/ServicesPage-lg9VSg-I.js")) },
+      { path: "services", lazy: page(() => import("./assets/ServicesPage-DDT245EH.js")) },
       ...servicesWithPages.map(
         (entry) => ({
           path: `services/${entry.slug}`,
@@ -2756,7 +2763,7 @@ const routes = [
           }
         })
       ),
-      { path: "products", lazy: page(() => import("./assets/ProductsPage-BmzLRXw1.js")) },
+      { path: "products", lazy: page(() => import("./assets/ProductsPage-PVYd8C1O.js")) },
       ...saasProducts.map(
         (entry) => ({
           path: `products/${entry.slug}`,
@@ -2769,7 +2776,7 @@ const routes = [
           }
         })
       ),
-      { path: "industries", lazy: page(() => import("./assets/IndustriesPage-DB2qVSWP.js")) },
+      { path: "industries", lazy: page(() => import("./assets/IndustriesPage-Btfg0HT6.js")) },
       ...industries.map(
         (entry) => ({
           path: `industries/${entry.slug}`,
@@ -2785,10 +2792,10 @@ const routes = [
           }
         })
       ),
-      { path: "insights", lazy: page(() => import("./assets/InsightsPage-rJyDECk8.js")) },
+      { path: "insights", lazy: page(() => import("./assets/InsightsPage-4pMpajfh.js")) },
       { path: "about", lazy: page(() => import("./assets/AboutPage-BmAQ4UFw.js")) },
       { path: "careers", lazy: page(() => import("./assets/CareersPage-BXg2ZqaY.js")) },
-      { path: "contact", lazy: page(() => import("./assets/ContactPage-D2-2WLyD.js")) },
+      { path: "contact", lazy: page(() => import("./assets/ContactPage-DRxRfY6z.js")) },
       { path: "privacy-policy", lazy: page(() => import("./assets/PrivacyPage-CZuDwuEo.js")) },
       { path: "terms-and-conditions", lazy: page(() => import("./assets/TermsPage-lPj28X4D.js")) },
       { path: "sitemap", lazy: page(() => import("./assets/SitemapPage-B2-gmho2.js")) },

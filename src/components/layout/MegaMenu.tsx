@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import type { NavColumn, NavItem, NavLink } from '@/config/navigation';
+import { keepHyphenated } from '@/lib/keep-hyphenated';
 
 interface Props {
   item: NavItem;
@@ -35,7 +36,7 @@ function LinkList({ links, onNavigate, className = 'mega__list' }: { links: NavL
         <li key={l.label}>
           <Link to={l.href} onClick={onNavigate}>
             {l.label}
-            {l.description && <span className="mega__desc">{l.description}</span>}
+            {l.description && <span className="mega__desc">{keepHyphenated(l.description)}</span>}
           </Link>
         </li>
       ))}
@@ -86,7 +87,7 @@ function TabsMenu({ item, id, open, onNavigate }: Props) {
               <div className="mega__panel-head">
                 <div>
                   <p className="mega__panel-title">{c.heading.label}</p>
-                  {c.heading.description && <p className="mega__panel-desc">{c.heading.description}</p>}
+                  {c.heading.description && <p className="mega__panel-desc">{keepHyphenated(c.heading.description)}</p>}
                 </div>
                 <Link className="mega__explore" to={c.heading.href} onClick={onNavigate} aria-label={`Explore ${c.heading.label}`}>
                   Explore category

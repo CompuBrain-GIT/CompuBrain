@@ -18,9 +18,9 @@ export default function HomePage() {
       <section className="hero container" aria-labelledby="hero-title">
         <div className="hero__grid">
           <h1 id="hero-title" className="hero__title">
-            <span className="hero__line">Here to make</span>{' '}
+            <span className="hero__line">We're here to</span>{' '}
             <span className="hero__line">
-              the <span className="hero__mark">internet</span>
+              make the <span className="hero__mark"> internet</span>
             </span>{' '}
             <span className="hero__line">
               a <span className="hero__mark">better</span> place

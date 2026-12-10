@@ -52,7 +52,6 @@ export function PhoneField({
           autoComplete="tel-national"
           inputMode="numeric"
           maxLength={15}
-          placeholder={countryCode.trim() === '+91' ? '98765 43210' : ''}
           required
           readOnly={readOnly}
           value={mobile}

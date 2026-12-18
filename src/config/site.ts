@@ -11,7 +11,16 @@
  *  - Industries: 45+ (about page, Brand Profile) vs 30+ (older homepage). 45+ selected.
  */
 
-export const SITE_URL = 'https://compubrain.com';
+import deploy from '../../deploy.config.json';
+import { withBase } from '@/lib/base-path';
+
+export const SITE_URL = deploy.siteUrl.replace(/\/$/, '');
+/**
+ * Absolute URL used in canonicals, sitemaps and JSON-LD. By default the demo folder is not part
+ * of the canonical address (it points to the production site). Set includeBasePathInCanonical to
+ * true in deploy.config.json if this deployment is itself the public site.
+ */
+export const CANONICAL_BASE = `${SITE_URL}${deploy.includeBasePathInCanonical ? deploy.basePath.replace(/\/$/, '') : ''}`;
 
 export const company = {
   legalName: 'CompuBrain Private Limited',
@@ -31,8 +40,8 @@ export const company = {
   whatsapp: '+91 75748 50000',
   whatsappHref: 'https://wa.me/917574850000?text=Hi%2C%20I%20contacted%20you%20through%20your%20website',
   madeIn: 'Made in Gujarat',
-  logo: `${SITE_URL}/brand/compubrain-logo.svg`,
-  ogImage: `${SITE_URL}/images/compubrain-technology-consultancy-ahmedabad-og.jpg`,
+  logo: `${CANONICAL_BASE}/brand/compubrain-logo.svg`,
+  ogImage: `${CANONICAL_BASE}/images/compubrain-technology-consultancy-ahmedabad-og.jpg`,
 } as const;
 
 export const metrics = {
@@ -135,7 +144,7 @@ export const departments: Department[] = [
  * attached, to `careers_mail_to` (compubrain-config.php). The server repeats every check below.
  */
 export const careers = {
-  endpoint: '/api/careers.php',
+  endpoint: withBase('/api/careers.php'),
   email: 'info@compubrain.com',
   /** "Department you are interested in" — the order shown in the dropdown */
   departments: [
@@ -166,8 +175,13 @@ export const careers = {
  * before the enquiry is emailed to the inbox. The endpoint is public/api/contact.php (PHP); the API key
  * lives in compubrain-config.php above the web root, never in the website code.
  */
+/** Google reCAPTCHA v3 on the contact and careers forms. Public key only: the secret is server-side (compubrain-config.php). */
+export const recaptcha = {
+  siteKey: '6LfrDbgZAAAAAELYxafcuzlkgVKBiKYE0X-ehR2l',
+};
+
 export const contactForm = {
-  endpoint: '/api/contact.php',
+  endpoint: withBase('/api/contact.php'),
   defaultCountryCode: '+91',
   otpLength: 6,
 };

@@ -6,12 +6,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { root, deploy, BASE_ROOT, withBase, withoutBase } from './deploy-config.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
-const base = process.argv[2] ?? 'http://localhost:4173';
-const SITE = 'https://compubrain.com';
+const origin = process.argv[2] ?? 'http://localhost:4173';
+const SITE = deploy.siteUrl.replace(/\/$/, '');
+const CANONICAL_BASE = `${SITE}${deploy.includeBasePathInCanonical ? deploy.basePath.replace(/\/$/, '') : ''}`;
 
 const pages = [];
 (function walk(dir) {
@@ -25,6 +25,7 @@ const known = new Set(pages.map((p) => p.replace('//', '/')));
 
 const errors = [];
 const warnings = [];
+const basePrefix = BASE_ROOT ? `${BASE_ROOT}/` : '/';
 const fail = (url, msg) => errors.push(`${url}: ${msg}`);
 const warn = (url, msg) => warnings.push(`${url}: ${msg}`);
 const titles = new Map();
@@ -34,7 +35,7 @@ const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 
 for (const url of known) {
   const html = fs.readFileSync(path.join(dist, url, 'index.html'), 'utf8');
-  if (!/<html lang="en">/.test(html)) fail(url, 'html lang is not "en"');
+  if (!/<html lang="en(?:-IN)?">/.test(html)) fail(url, 'html lang is not en/en-IN');
 
   const h1s = html.match(/<h1[\s>]/g) ?? [];
   if (h1s.length !== 1) fail(url, `${h1s.length} <h1> elements`);
@@ -50,7 +51,7 @@ for (const url of known) {
   descs.set(desc, [...(descs.get(desc) ?? []), url]);
 
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
-  if (canonical !== `${SITE}${url}`) fail(url, `canonical ${canonical} ≠ ${SITE}${url}`);
+  if (canonical !== `${CANONICAL_BASE}${url}`) fail(url, `canonical ${canonical} ≠ ${CANONICAL_BASE}${url}`);
   if (!html.includes('max-image-preview:large, max-snippet:-1, max-video-preview:-1')) fail(url, 'robots meta incomplete');
   for (const t of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card', 'twitter:image'])
     if (!html.includes(`"${t}"`)) fail(url, `missing ${t}`);
@@ -67,6 +68,20 @@ for (const url of known) {
     }
   }
 
+  // Every root-relative URL emitted by Vite/SSR must include the deployment folder.
+  for (const [tag] of html.matchAll(/<(?:a|img|link|script|source)\b[^>]*>/g)) {
+    for (const name of ['href', 'src']) {
+      const value = attr(tag, name);
+      if (
+        value?.startsWith('/') &&
+        !value.startsWith('//') &&
+        value !== BASE_ROOT &&
+        !value.startsWith(basePrefix)
+      )
+        fail(url, `root-relative ${name} without base path: ${value}`);
+    }
+  }
+
   for (const [img] of html.matchAll(/<img\b[^>]*>/g)) {
     if (attr(img, 'alt') === undefined) fail(url, `img without alt: ${img.slice(0, 80)}`);
     if (!attr(img, 'width') || !attr(img, 'height')) fail(url, `img without width/height: ${img.slice(0, 80)}`);
@@ -79,10 +94,10 @@ for (const url of known) {
       const rel = attr(a, 'rel') ?? '';
       if (!rel.includes('noopener') || !rel.includes('noreferrer')) fail(url, `external link without rel="noopener noreferrer": ${href}`);
     } else if (href.startsWith('/') && !href.startsWith('//')) {
-      const p = href.split('#')[0].split('?')[0];
-      if (!p) continue;
-      if (path.extname(p)) { if (!fs.existsSync(path.join(dist, p))) fail(url, `broken asset link ${href}`); }
-      else if (!known.has(p)) fail(url, `broken internal link ${href}`);
+      const local = withoutBase(href.split('#')[0].split('?')[0]);
+      if (!local || local === '/') continue;
+      if (path.extname(local)) { if (!fs.existsSync(path.join(dist, local))) fail(url, `broken asset link ${href}`); }
+      else if (!known.has(local)) fail(url, `broken internal link ${href}`);
     }
   }
 }
@@ -102,7 +117,7 @@ if (sitemapCount !== known.size) fail('/sitemap.xml', `${sitemapCount} URLs vs $
 /* ---------- HTTP checks against the preview server ---------- */
 let http = 'skipped (server not running)';
 try {
-  const get = (p) => fetch(base + p, { redirect: 'manual' });
+  const get = (p) => fetch(origin + withBase(p), { redirect: 'manual' });
   const home = await get('/');
   const h = home.headers;
   for (const k of ['content-security-policy', 'x-content-type-options', 'referrer-policy', 'permissions-policy'])
@@ -110,12 +125,13 @@ try {
   const nf = await get('/this-page-does-not-exist/');
   if (nf.status !== 404) fail('HTTP 404', `status ${nf.status}`);
   const noSlash = await get('/services');
-  if (noSlash.status !== 301 || noSlash.headers.get('location') !== '/services/') fail('HTTP /services', `trailing slash: ${noSlash.status}`);
+  if (noSlash.status !== 301 || noSlash.headers.get('location') !== withBase('/services/')) fail('HTTP /services', `trailing slash: ${noSlash.status}`);
   const redirects = fs.readFileSync(path.join(dist, '_redirects'), 'utf8').split('\n').filter(Boolean).map((l) => l.split(/\s+/));
   for (const [from, to] of redirects) {
-    const r = await get(from);
+    const r = await get(withoutBase(from) ?? from);
     if (r.status !== 301 || r.headers.get('location') !== to) fail(`HTTP ${from}`, `expected 301 → ${to}, got ${r.status} ${r.headers.get('location')}`);
-    if (!known.has(to)) fail(`redirect ${from}`, `target ${to} is not a page`);
+    const target = withoutBase(to);
+    if (!target || !known.has(target)) fail(`redirect ${from}`, `target ${to} is not a page`);
   }
   http = `ok (${redirects.length} redirects, 404 status, trailing slash, headers)`;
 } catch (e) {

@@ -3,6 +3,8 @@ import { careers, contactForm, departments } from '@/config/site';
 import { checkEmail, checkName, checkPhone, digits, normaliseCode, postForm } from '@/lib/validation';
 import { PhoneField } from '@/components/ui/PhoneField';
 import { OtpField } from '@/components/ui/OtpField';
+import { RecaptchaNotice } from '@/components/ui/RecaptchaNotice';
+import { loadRecaptcha } from '@/lib/recaptcha';
 
 /**
  * Career application: Name, Email, Phone (country code + number), Department, work experience,
@@ -59,6 +61,9 @@ export function ApplicationForm() {
   useEffect(() => {
     if (step === 'otp') otpInput.current?.focus();
   }, [step]);
+  useEffect(() => {
+    loadRecaptcha().catch(() => {}); // ready before the first submit
+  }, []);
 
   const set = (k: keyof typeof v) => (value: string) => {
     setV((x) => ({ ...x, [k]: value }));
@@ -119,7 +124,7 @@ export function ApplicationForm() {
     setBusy(true);
     setNotice('');
     try {
-      const d = await postForm(careers.endpoint, { action: 'send', ...person() });
+      const d = await postForm(careers.endpoint, { action: 'send', ...person() }, 'career_form');
       if (d.ok) {
         setOtp('');
         setStep('otp');
@@ -154,7 +159,7 @@ export function ApplicationForm() {
       Object.entries({ ...person(), ...v, ...person() }).forEach(([k, x]) => fd.set(k, String(x).trim()));
       fd.set('otp', otp);
       fd.set('resume', resume!);
-      const d = await postForm(careers.endpoint, fd);
+      const d = await postForm(careers.endpoint, fd, 'career_form');
       if (d.ok) {
         setStep('done');
       } else if (d.fields?.otp && !d.expired) {
@@ -348,6 +353,8 @@ export function ApplicationForm() {
           onEdit={edit}
         />
       )}
+
+      <RecaptchaNotice />
 
       {info && step === 'otp' && (
         <p role="status" className="form__notice">

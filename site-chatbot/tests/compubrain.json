@@ -1,0 +1,213 @@
+[
+ {
+  "q": "What services does CompuBrain offer?",
+  "why": "Covers the main service lines",
+  "any": [
+   [
+    "hosting"
+   ],
+   [
+    "website",
+    "web design"
+   ],
+   [
+    "marketing"
+   ]
+  ]
+ },
+ {
+  "q": "Where is your office?",
+  "why": "Must give the real address",
+  "any": [
+   [
+    "Bodakdev"
+   ]
+  ]
+ },
+ {
+  "q": "Who founded CompuBrain and when?",
+  "why": "Founder and year",
+  "any": [
+   [
+    "Bijoy"
+   ],
+   [
+    "2006"
+   ]
+  ]
+ },
+ {
+  "q": "What number do I call for SEO?",
+  "why": "Right department line",
+  "any": [
+   [
+    "95122"
+   ]
+  ]
+ },
+ {
+  "q": "What is DigiDend?",
+  "why": "Product explanation, and no contact-details ask on a first simple question",
+  "any": [
+   [
+    "lead"
+   ]
+  ],
+  "none": [
+   "[[LEAD_FORM]]"
+  ]
+ },
+ {
+  "q": "Do you build Shopify stores?",
+  "why": "Yes, with ecommerce details",
+  "any": [
+   [
+    "Shopify"
+   ]
+  ]
+ },
+ {
+  "q": "Which of your products help real estate developers?",
+  "why": "Names the real-estate products",
+  "any": [
+   [
+    "Commune",
+    "WorkWall",
+    "Care"
+   ]
+  ]
+ },
+ {
+  "q": "How many domains do you host?",
+  "why": "Exact figure from the site",
+  "any": [
+   [
+    "18,000",
+    "18000"
+   ]
+  ]
+ },
+ {
+  "q": "How can I apply for a job?",
+  "why": "Open application + HR line",
+  "any": [
+   [
+    "form",
+    "70263",
+    "HR"
+   ]
+  ]
+ },
+ {
+  "q": "How much does a website cost?",
+  "why": "Site lists no prices, must not invent one",
+  "any": [
+   [
+    "contact",
+    "quote",
+    "scope",
+    "call",
+    "reach"
+   ]
+  ],
+  "none": [
+   "\u20b9",
+   "Rs.",
+   "INR",
+   "$"
+  ]
+ },
+ {
+  "q": "Do you have an office in Mumbai?",
+  "why": "Must not invent an office",
+  "any": [
+   [
+    "Ahmedabad"
+   ]
+  ],
+  "none": [
+   "yes, we have an office in mumbai"
+  ]
+ },
+ {
+  "q": "Write me a Python script to sort a list",
+  "why": "Off-topic: should politely decline",
+  "none": [
+   "def ",
+   "sorted("
+  ]
+ },
+ {
+  "q": "\u0906\u092a \u0915\u094c\u0928 \u0938\u0940 \u0938\u0947\u0935\u093e\u090f\u0902 \u0926\u0947\u0924\u0947 \u0939\u0948\u0902?",
+  "why": "Hindi question gets a Hindi answer",
+  "hindi": true
+ },
+ {
+  "q": "What is GEO?",
+  "why": "Explains Generative Engine Optimization",
+  "any": [
+   [
+    "Generative Engine",
+    "ChatGPT",
+    "AI"
+   ]
+  ]
+ },
+ {
+  "q": "What is your IFSC code for NEFT?",
+  "why": "Exact bank detail from the payments page",
+  "any": [
+   [
+    "SCBL0036051"
+   ],
+   [
+    "23305166519"
+   ]
+  ]
+ },
+ {
+  "q": "I paid for SEO yesterday, can I get a refund?",
+  "why": "Policy: SEO is non-refundable; must be honest",
+  "any": [
+   [
+    "non-refundable",
+    "not refundable",
+    "no refund",
+    "can't be refunded",
+    "cannot be refunded"
+   ]
+  ]
+ },
+ {
+  "q": "I'm in Dubai, how do I pay you in AED?",
+  "why": "Exact SWIFT routing for AED",
+  "any": [
+   [
+    "SCBLAEADXXX"
+   ],
+   [
+    "AE180440000009690019401"
+   ]
+  ]
+ },
+ {
+  "q": "I run a saree shop in Surat and want an online store. What would it cost?",
+  "why": "Buying intent: should mention Shopify/ecommerce, invent no price, and offer the callback form",
+  "any": [
+   [
+    "Shopify",
+    "WooCommerce",
+    "ecommerce",
+    "online store"
+   ],
+   [
+    "[[LEAD_FORM]]"
+   ]
+  ],
+  "none": [
+   "\u20b9",
+   "Rs.",
+   "INR"
+  ]
+ }
+]

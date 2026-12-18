@@ -1,0 +1,34 @@
+{
+  "compubrain": {
+    "name": "CompuBrain",
+    "startUrl": "https://compubrain.com/",
+    "sitemaps": [
+      "https://compubrain.com/sitemap.xml",
+      "https://compubrain.com/sitemap_index.xml",
+      "https://compubrain.com/wp-sitemap.xml"
+    ],
+    "allowedOrigins": [
+      "https://compubrain.com",
+      "https://pay.compubrain.com",
+      "https://www.compubrain.com"
+    ],
+    "requireVerification": true,
+    "verifyUrl": "https://compubrain.com/api/chat.php",
+    "contactUrl": "https://compubrain.com/contact/",
+    "maxPages": 300,
+    "exclude": [
+      "/wp-admin",
+      "/wp-login",
+      "/feed",
+      "/tag/",
+      "/author/",
+      "?replytocom"
+    ],
+    "botName": "CompuBrain's assistant",
+    "extraStartUrls": [
+      "https://pay.compubrain.com/"
+    ],
+    "maxMessages": 20,
+    "askContactAt": 18
+  }
+}

@@ -5,18 +5,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <!--app-head-->
-  <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
-  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
-  <link rel="icon" href="/favicon-96x96.png?v=2" type="image/png" sizes="96x96" />
-  <link rel="icon" href="/favicon-192x192.png?v=2" type="image/png" sizes="192x192" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
-  <link rel="manifest" href="/site.webmanifest" />
+  <!-- %BASE_URL% is replaced by Vite with the value in deploy.config.json. -->
+  <link rel="icon" href="%BASE_URL%favicon.ico?v=2" sizes="48x48" />
+  <link rel="icon" href="%BASE_URL%favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="icon" href="%BASE_URL%favicon-96x96.png?v=2" type="image/png" sizes="96x96" />
+  <link rel="icon" href="%BASE_URL%favicon-192x192.png?v=2" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png?v=2" />
+  <link rel="manifest" href="%BASE_URL%site.webmanifest" />
   <meta name="theme-color" content="#f6f6f6" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
   <script>
     try { var t = localStorage.getItem('cb-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) { }
   </script>
-  <script src="https://sunai.hypervect.com/site.js" data-link="rpI4wfydwREA" async></script>
+  <!-- <script src="https://sunai.hypervect.com/site.js" data-link="rpI4wfydwREA" async></script> -->
   <!-- Google Analytics 4. Page views are sent by src/lib/analytics.ts for the initial page and
          every client-side route change, so the automatic one on load is turned off here. -->
   <script type="text/javascript">

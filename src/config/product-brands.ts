@@ -12,6 +12,8 @@
  * `darkSrc` is the dark-mode version (lettering #DDDDDD, monogram white), generated from the
  * original by scripts/dark-logos.mjs into public/brand/products/dark/.
  */
+import { withBase } from '@/lib/base-path';
+
 export interface ProductLogo {
   src: string;
   darkSrc: string;
@@ -26,8 +28,8 @@ export interface ProductBrand {
 }
 
 const logo = (slug: string, width: number, height: number): ProductLogo => ({
-  src: `/brand/products/${slug}.svg`,
-  darkSrc: `/brand/products/dark/${slug}.svg`,
+  src: withBase(`/brand/products/${slug}.svg`),
+  darkSrc: withBase(`/brand/products/dark/${slug}.svg`),
   width,
   height,
 });

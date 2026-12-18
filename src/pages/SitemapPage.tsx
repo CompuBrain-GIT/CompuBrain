@@ -5,6 +5,7 @@ import { industries, industryHref, industriesPath } from '@/data/industries/cata
 import { PageHeading } from '@/components/ui/PageHeading';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { breadcrumbSchema, graph, webPageSchema, type PageMeta } from '@/lib/seo';
+import { withBase } from '@/lib/base-path';
 
 export const meta: PageMeta = {
   title: 'Sitemap: All Pages on compubrain.com | CompuBrain',
@@ -104,10 +105,10 @@ export default function SitemapPage() {
             <h2 id="sm-files">For search engines</h2>
             <ul className="sitemap__inline">
               <li>
-                <a href="/sitemap.xml">XML sitemap</a>
+                <a href={withBase('/sitemap.xml')}>XML sitemap</a>
               </li>
               <li>
-                <a href="/robots.txt">robots.txt</a>
+                <a href={withBase('/robots.txt')}>robots.txt</a>
               </li>
             </ul>
           </section>

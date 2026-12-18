@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
-import { Search } from 'lucide-react';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { SearchDock } from './SearchDock';
 import { HeadManager } from '@/components/seo/HeadManager';
 import { useReveal } from '@/lib/useReveal';
 import { useAnalytics } from '@/lib/analytics';
@@ -10,7 +10,8 @@ import { useAnalytics } from '@/lib/analytics';
 const SearchOverlay = lazy(() => import('./SearchOverlay'));
 
 export function SiteLayout() {
-  const [searchOpen, setSearchOpen] = useState(false);
+  // null = closed; otherwise the overlay is open, optionally with a first chat message to send
+  const [overlay, setOverlay] = useState<{ message?: string } | null>(null);
   useReveal();
   useAnalytics();
   const { hash, pathname } = useLocation();
@@ -33,17 +34,10 @@ export function SiteLayout() {
         <Outlet />
       </main>
       <Footer />
-      <button
-        type="button"
-        className="search-fab"
-        aria-label="Search services, products and industries"
-        onClick={() => setSearchOpen(true)}
-      >
-        <Search size={26} strokeWidth={1.4} aria-hidden="true" />
-      </button>
-      {searchOpen && (
+      <SearchDock onOpen={(message) => setOverlay({ message })} />
+      {overlay && (
         <Suspense fallback={null}>
-          <SearchOverlay onClose={() => setSearchOpen(false)} />
+          <SearchOverlay initialMessage={overlay.message} onClose={() => setOverlay(null)} />
         </Suspense>
       )}
       <ScrollRestoration />

@@ -7,6 +7,7 @@ import '@fontsource/poppins/latin-500.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@/styles/index.css';
 import { routes } from './routes';
+import { BASE_ROOT, withBase, withoutBase } from '@/lib/base-path';
 
 declare global {
   interface Window {
@@ -27,12 +28,14 @@ async function start() {
   window.__cbStarted = true;
 
   // Keep one canonical address per page: /x/index.html would otherwise be the same page under two URLs.
-  const path = cleanPath(window.location.pathname);
-  if (path !== window.location.pathname) window.history.replaceState(window.history.state, '', path + window.location.search + window.location.hash);
+  // Compare against the route path (the deployment folder is stripped) and put the folder back.
+  const routePath = withoutBase(window.location.pathname);
+  const path = cleanPath(routePath);
+  if (path !== routePath) window.history.replaceState(window.history.state, '', withBase(path) + window.location.search + window.location.hash);
 
   // Resolve the lazy route modules for the current URL *before* hydrating, so the first client
-  // render matches the pre-rendered HTML exactly.
-  const lazyMatches = matchRoutes(routes, window.location)?.filter((m) => m.route.lazy);
+  // render matches the pre-rendered HTML exactly. matchRoutes needs the basename explicitly.
+  const lazyMatches = matchRoutes(routes, window.location, BASE_ROOT)?.filter((m) => m.route.lazy);
   if (lazyMatches?.length) {
     await Promise.all(
       lazyMatches.map(async (m) => {
@@ -41,7 +44,9 @@ async function start() {
       }),
     );
   }
-  const router = createBrowserRouter(routes);
+  const router = createBrowserRouter(routes, {
+    basename: BASE_ROOT,
+  });
   const container = document.getElementById('root')!;
   const app = (
     <StrictMode>

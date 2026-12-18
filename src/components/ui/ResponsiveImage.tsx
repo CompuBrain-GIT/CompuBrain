@@ -1,4 +1,5 @@
 import { images, type ImageKey } from '@/data/images.generated';
+import { withBase } from '@/lib/base-path';
 
 interface Props {
   image: ImageKey;
@@ -17,13 +18,14 @@ interface Props {
 /** <picture> with AVIF + WebP sources, explicit dimensions (no CLS) and lazy loading by default. */
 export function ResponsiveImage({ image, alt, sizes, priority = false, className, title, loading, onError }: Props) {
   const asset = images[image];
-  const set = (ext: string) => asset.widths.map((w) => `${asset.base}-${w}w.${ext} ${w}w`).join(', ');
+  const base = withBase(asset.base);
+  const set = (ext: string) => asset.widths.map((w) => `${base}-${w}w.${ext} ${w}w`).join(', ');
   return (
     <picture className={className}>
       <source type="image/avif" srcSet={set('avif')} sizes={sizes} />
       <source type="image/webp" srcSet={set('webp')} sizes={sizes} />
       <img
-        src={`${asset.base}-${asset.width}w.webp`}
+        src={`${base}-${asset.width}w.webp`}
         alt={alt}
         title={title}
         width={asset.width}
@@ -39,5 +41,5 @@ export function ResponsiveImage({ image, alt, sizes, priority = false, className
 
 export const imageUrl = (image: ImageKey) => {
   const a = images[image];
-  return `${a.base}-${a.width}w.webp`;
+  return `${withBase(a.base)}-${a.width}w.webp`;
 };

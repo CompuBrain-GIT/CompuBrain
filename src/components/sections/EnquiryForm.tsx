@@ -4,6 +4,8 @@ import { company, contactForm } from '@/config/site';
 import { checkEmail, checkName, checkPhone, digits, normaliseCode, postForm, type ApiResult } from '@/lib/validation';
 import { PhoneField } from '@/components/ui/PhoneField';
 import { OtpField } from '@/components/ui/OtpField';
+import { RecaptchaNotice } from '@/components/ui/RecaptchaNotice';
+import { loadRecaptcha } from '@/lib/recaptcha';
 
 /**
  * Contact enquiry: Name, Email, Mobile (country code + number) and Message. The mobile number is
@@ -54,6 +56,9 @@ export function EnquiryForm() {
   useEffect(() => {
     if (step === 'otp') otpInput.current?.focus();
   }, [step]);
+  useEffect(() => {
+    loadRecaptcha().catch(() => {}); // ready before the first submit
+  }, []);
 
   const set = (k: keyof Values) => (e: { target: { value: string } }) => {
     setValues((v) => ({ ...v, [k]: e.target.value }));
@@ -73,7 +78,7 @@ export function EnquiryForm() {
       dept: params.get('dept') ?? '',
       page: window.location.pathname + window.location.search,
       website: honeypot.current?.value ?? '',
-    });
+    }, 'contact_form');
 
   const unreachable = `We could not reach our server. Please call ${company.phone} or WhatsApp ${company.whatsapp} instead.`;
 
@@ -247,6 +252,8 @@ export function EnquiryForm() {
           onEdit={changeNumber}
         />
       )}
+
+      <RecaptchaNotice />
 
       {info && step === 'otp' && (
         <p role="status" className="form__notice">

@@ -1,0 +1,8 @@
+{
+  "basePath": "/",
+  "siteUrl": "https://compubrain.com",
+  "includeBasePathInCanonical": true,
+  "forceHost": "",
+  "chatApiUrl": "https://agent.compubrain.net.in",
+  "chatSiteId": "compubrain"
+}

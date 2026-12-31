@@ -52,6 +52,7 @@ if (!in_array($dept, DEPARTMENTS, true)) $errors['department'] = 'Choose the dep
 if ($action === 'send') {
     if ($errors) fail(422, 'Please check the highlighted fields.', ['fields' => $errors]);
     if (is_bot($in)) respond(200, ['ok' => true, 'expiresIn' => $config['otp_ttl'], 'resendIn' => $config['resend_after']]);
+    recaptcha_check($config, $in, 'career_form');
     send_otp($config, 'careers', $p);
 }
 
@@ -97,11 +98,25 @@ if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO
 }
 if ($errors) fail(422, 'Please check the highlighted fields.', ['fields' => $errors]);
 if (is_bot($in)) respond(200, ['ok' => true]);
+recaptcha_check($config, $in, 'career_form'); // before the OTP, so a rejected token doesn't use up a code attempt
 
 check_otp($config, 'careers', $p['phone'], field($in, 'otp', 10));
 
 $safeName = preg_replace('/[^\p{L}\p{N}]+/u', '-', $p['name']);
-$attachment = ['path' => $file['tmp_name'], 'name' => "CV-{$safeName}.{$ext}", 'type' => SEND_TYPES[$ext]];
+$storedName = "CV-{$safeName}-" . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . ".{$ext}";
+$uploadDir = dirname(__DIR__) . '/file_uploads';
+if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
+    error_log('Careers upload directory creation failed: ' . $uploadDir);
+    fail(500, 'Your CV could not be saved. Please try again or email HR.');
+}
+$storedPath = $uploadDir . '/' . $storedName;
+if (!move_uploaded_file($file['tmp_name'], $storedPath)) {
+    error_log('Careers CV move failed: ' . $file['tmp_name'] . ' -> ' . $storedPath);
+    fail(500, 'Your CV could not be saved. Please try again or email HR.');
+}
+$uploadBase = rtrim((string) ($config['uploads_url'] ?? 'https://compubrain.com'), '/');
+$uploadPath = $uploadBase . '/file_uploads/' . rawurlencode($storedName);
+$attachment = ['path' => $storedPath, 'name' => "CV-{$safeName}.{$ext}", 'type' => SEND_TYPES[$ext]];
 $exp = $a['experience'] === 'experienced';
 $body = implode("\n", array_filter([
     'New job application from the CompuBrain website (mobile number verified by WhatsApp OTP).',
@@ -128,6 +143,7 @@ $body = implode("\n", array_filter([
 ], fn ($l) => $l !== null));
 
 if (!deliver($config, $config['careers_mail_to'], "Job application: {$p['name']} — {$dept}", $body, $p['name'], $p['email'], $attachment)) {
+    @unlink($storedPath);
     error_log('Careers delivery failed for verified application from ' . $p['phone']);
     fail(502, 'Your number is verified, but the application could not be delivered. Please email or WhatsApp HR.');
 }
@@ -149,7 +165,7 @@ record_submission_to_db(
         'Contact_no' => $p['mobile'],
         'Department' => $dept,
         'Message' => "Experience: {$a['experience']} | Dept: {$dept} | Qualification: {$a['qualification']} | University: {$a['university']}",
-        'uploads' => $attachment['name'],
+        'uploads' => $uploadPath,
         'page' => $refPage,
         'ip' => $ip,
         'datetime' => date('Y-m-d H:i:s'),

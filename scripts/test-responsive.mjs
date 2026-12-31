@@ -8,14 +8,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { withBase, deploy } from './deploy-config.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const base = process.argv[2] ?? 'http://localhost:4173';
+const origin = process.argv[2] ?? 'http://localhost:4173';
 const widths = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 const shots = new Set(['/', '/services/', '/services/website-development/', '/products/digidend/', '/careers/', '/contact/']);
 const executablePath = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const sitemap = fs.readFileSync(path.join(root, 'dist/sitemap.xml'), 'utf8');
-const paths = [...sitemap.matchAll(/<loc>https:\/\/compubrain\.com([^<]+)<\/loc>/g)].map((m) => m[1]);
+const sitePrefix = deploy.siteUrl.replace(/\/$/, '') + (deploy.includeBasePathInCanonical ? deploy.basePath.replace(/\/$/, '') : '');
+const sitemap = fs.readFileSync(path.join(root, 'dist/sitemap-pages.xml'), 'utf8');
+const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(sitePrefix, '') || '/');
 fs.mkdirSync(path.join(root, 'reports/responsive'), { recursive: true });
 
 const browser = await chromium.launch({ executablePath });
@@ -29,7 +31,7 @@ for (const width of widths) {
   page.on('pageerror', (e) => errs.push(e.message));
   for (const p of paths) {
     errs = [];
-    await page.goto(base + p, { waitUntil: 'networkidle' });
+    await page.goto(origin + withBase(p), { waitUntil: 'networkidle' });
     await page.waitForTimeout(150);
     const r = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth - window.innerWidth,

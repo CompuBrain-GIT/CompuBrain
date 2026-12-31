@@ -18,7 +18,7 @@ export const insightGroups: InsightGroup[] = [
       { q: 'Who founded CompuBrain?', a: 'Bijoy Patel founded CompuBrain in 2006 and still leads the company.' },
       { q: 'How big is the CompuBrain team?', a: '116 CompuBrainers, including 80+ engineers and programmers, 16+ graphic designers, 12+ content writers, 6+ business analysts and 2+ video and photographers.' },
       { q: 'How many clients has CompuBrain served?', a: 'More than 5,300 qualified clients across 45+ industries, with 100,000+ projects delivered since 2006.' },
-      { q: 'What is CompuBrain’s motto?', a: '“Here to make THE INTERNET a better place.” The brand line is Business | Technology | Innovations, and the 2026 theme is “Transcend. Command.”' },
+      { q: 'What is CompuBrain’s motto?', a: '“Here to make THE INTERNET a better place.” The brand line is Business | Technology | Innovations, and the 2027 theme is “Cognify. Automate.”' },
       { q: 'What does “We Do Not Buy Awards” mean?', a: 'It is CompuBrain’s stated policy of not paying for award nominations or magazine coverage. The company prefers its reputation to come from client work.' },
     ],
   },

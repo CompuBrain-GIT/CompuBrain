@@ -1,4 +1,4 @@
-import { SITE_URL, company, departments, offices, socials, metrics } from '@/config/site';
+import { CANONICAL_BASE, company, departments, offices, socials, metrics } from '@/config/site';
 import type { Faq } from '@/types/content';
 
 export interface PageMeta {
@@ -17,7 +17,7 @@ export interface PageMeta {
 export const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 export const ROBOTS_NOINDEX = 'noindex, follow';
 
-export const absoluteUrl = (path: string) => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+export const absoluteUrl = (path: string) => `${CANONICAL_BASE}${path.startsWith('/') ? path : `/${path}`}`;
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -57,8 +57,8 @@ export function renderHead(meta: PageMeta): string {
 /* JSON-LD builders — every block references the same @id identifiers */
 /* ------------------------------------------------------------------ */
 
-export const ORG_ID = `${SITE_URL}/#organization`;
-export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const ORG_ID = `${CANONICAL_BASE}/#organization`;
+export const WEBSITE_ID = `${CANONICAL_BASE}/#website`;
 
 const postalAddress = (o = offices[0]) => ({
   '@type': 'PostalAddress',
@@ -75,7 +75,7 @@ export function organizationSchema() {
     '@id': ORG_ID,
     name: company.legalName,
     alternateName: company.name,
-    url: `${SITE_URL}/`,
+    url: `${CANONICAL_BASE}/`,
     logo: { '@type': 'ImageObject', url: company.logo },
     image: company.ogImage,
     description: company.description,
@@ -125,7 +125,7 @@ export function websiteSchema() {
   return {
     '@type': 'WebSite',
     '@id': WEBSITE_ID,
-    url: `${SITE_URL}/`,
+    url: `${CANONICAL_BASE}/`,
     name: company.name,
     alternateName: company.legalName,
     inLanguage: 'en-IN',

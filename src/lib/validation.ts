@@ -40,17 +40,38 @@ export interface ApiResult {
   retryAfter?: number;
   expired?: boolean;
   restart?: boolean;
+  /** reCAPTCHA outcome when a submission was rejected: missing, expired, failed or low_score. */
+  recaptcha?: string;
 }
 
-export async function postForm(url: string, body: Record<string, unknown> | FormData): Promise<ApiResult> {
-  const res = await fetch(url, {
-    method: 'POST',
-    credentials: 'same-origin',
-    ...(body instanceof FormData ? { body } : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-  });
-  try {
-    return (await res.json()) as ApiResult;
-  } catch {
-    return { ok: false, error: res.status === 413 ? 'Your file is too large.' : '' };
+/**
+ * Posts a form to a PHP endpoint. With `recaptchaAction` (e.g. 'contact_form'), a fresh reCAPTCHA v3 token
+ * is attached as `recaptchaToken`; if the server reports it expired or already used, it retries once with a new one.
+ */
+export async function postForm(
+  url: string,
+  body: Record<string, unknown> | FormData,
+  recaptchaAction?: string,
+): Promise<ApiResult> {
+  for (let attempt = 0; ; attempt++) {
+    if (recaptchaAction) {
+      const { recaptchaToken } = await import('./recaptcha');
+      const token = await recaptchaToken(recaptchaAction);
+      if (body instanceof FormData) body.set('recaptchaToken', token);
+      else body = { ...body, recaptchaToken: token };
+    }
+    const res = await fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      ...(body instanceof FormData ? { body } : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    });
+    let result: ApiResult;
+    try {
+      result = (await res.json()) as ApiResult;
+    } catch {
+      result = { ok: false, error: res.status === 413 ? 'Your file is too large.' : '' };
+    }
+    if (recaptchaAction && result.recaptcha === 'expired' && attempt === 0) continue;
+    return result;
   }
 }

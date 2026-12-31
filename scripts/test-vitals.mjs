@@ -5,8 +5,9 @@
  * Usage: npm run preview, then node scripts/test-vitals.mjs [baseUrl]
  */
 import { chromium } from 'playwright-core';
+import { withBase } from './deploy-config.mjs';
 
-const base = process.argv[2] ?? 'http://localhost:4173';
+const origin = process.argv[2] ?? 'http://localhost:4173';
 const pages = ['/', '/services/', '/services/website-development/', '/products/', '/products/digidend/', '/industries/real-estate/', '/careers/', '/contact/'];
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
 const rows = [];
@@ -23,7 +24,7 @@ for (const p of pages) {
     new PerformanceObserver((l) => l.getEntries().forEach((e) => !e.hadRecentInput && (window.__v.cls += e.value))).observe({ type: 'layout-shift', buffered: true });
     new PerformanceObserver((l) => l.getEntries().forEach((e) => (window.__v.tbt += Math.max(0, e.duration - 50)))).observe({ type: 'longtask', buffered: true });
   });
-  await page.goto(base + p, { waitUntil: 'networkidle' });
+  await page.goto(origin + withBase(p), { waitUntil: 'networkidle' });
   await page.waitForTimeout(1000);
   const v = await page.evaluate(() => ({
     ...window.__v,

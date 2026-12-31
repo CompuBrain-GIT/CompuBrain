@@ -1,0 +1,7 @@
+node_modules
+# Secrets
+.env
+# All tenant and runtime data stays on the server, never in git:
+# tenant registry, crawls, leads, chats, usage, encrypted keys, staff accounts, audit log, pinned knowledge
+data/
+knowledge/

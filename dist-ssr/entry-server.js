@@ -1,5 +1,5 @@
 import { jsxs, jsx, Fragment as Fragment$1 } from "react/jsx-runtime";
-import { forwardRef, createElement, Fragment, useState, useEffect, useRef, lazy, Suspense, StrictMode } from "react";
+import { forwardRef, createElement, Fragment, useState, useEffect, useRef, StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { Link, useLocation, NavLink, useMatches, Outlet, ScrollRestoration, createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 /**
@@ -107,39 +107,27 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$6 = [
+const __iconNode$5 = [
   ["path", { d: "M5 12h14", key: "1ays0h" }],
   ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
 ];
-const ArrowRight = createLucideIcon("arrow-right", __iconNode$6);
+const ArrowRight = createLucideIcon("arrow-right", __iconNode$5);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$5 = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-const ChevronDown = createLucideIcon("chevron-down", __iconNode$5);
+const __iconNode$4 = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
+const ChevronDown = createLucideIcon("chevron-down", __iconNode$4);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$4 = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
-const ChevronRight = createLucideIcon("chevron-right", __iconNode$4);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$3 = [
-  ["rect", { width: "20", height: "14", x: "2", y: "3", rx: "2", key: "48i651" }],
-  ["line", { x1: "8", x2: "16", y1: "21", y2: "21", key: "1svkeh" }],
-  ["line", { x1: "12", x2: "12", y1: "17", y2: "21", key: "vw1qmm" }]
-];
-const Monitor = createLucideIcon("monitor", __iconNode$3);
+const __iconNode$3 = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
+const ChevronRight = createLucideIcon("chevron-right", __iconNode$3);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -147,9 +135,11 @@ const Monitor = createLucideIcon("monitor", __iconNode$3);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$2 = [
-  ["path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z", key: "a7tn18" }]
+  ["rect", { width: "20", height: "14", x: "2", y: "3", rx: "2", key: "48i651" }],
+  ["line", { x1: "8", x2: "16", y1: "21", y2: "21", key: "1svkeh" }],
+  ["line", { x1: "12", x2: "12", y1: "17", y2: "21", key: "vw1qmm" }]
 ];
-const Moon = createLucideIcon("moon", __iconNode$2);
+const Monitor = createLucideIcon("monitor", __iconNode$2);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -157,10 +147,9 @@ const Moon = createLucideIcon("moon", __iconNode$2);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1 = [
-  ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
-  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
+  ["path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z", key: "a7tn18" }]
 ];
-const Search = createLucideIcon("search", __iconNode$1);
+const Moon = createLucideIcon("moon", __iconNode$1);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -1871,7 +1860,21 @@ function Header() {
     }
   );
 }
-const SITE_URL = "https://compubrain.com";
+const basePath = "/";
+const siteUrl = "https://compubrain.com";
+const deploy = {
+  basePath,
+  siteUrl
+};
+const BASE_PATH = deploy.basePath;
+const BASE_ROOT = BASE_PATH.replace(/\/$/, "");
+const withBase = (path) => {
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(path)) return path;
+  const rel = path.startsWith("/") ? path : `/${path}`;
+  return `${BASE_ROOT}${rel}` || "/";
+};
+const SITE_URL = deploy.siteUrl.replace(/\/$/, "");
+const CANONICAL_BASE = `${SITE_URL}${deploy.basePath.replace(/\/$/, "")}`;
 const company = {
   legalName: "CompuBrain Private Limited",
   name: "CompuBrain",
@@ -1888,8 +1891,8 @@ const company = {
   whatsapp: "+91 75748 50000",
   whatsappHref: "https://wa.me/917574850000?text=Hi%2C%20I%20contacted%20you%20through%20your%20website",
   madeIn: "Made in Gujarat",
-  logo: `${SITE_URL}/brand/compubrain-logo.svg`,
-  ogImage: `${SITE_URL}/images/compubrain-technology-consultancy-ahmedabad-og.jpg`
+  logo: `${CANONICAL_BASE}/brand/compubrain-logo.svg`,
+  ogImage: `${CANONICAL_BASE}/images/compubrain-technology-consultancy-ahmedabad-og.jpg`
 };
 const metrics = {
   clients: { value: "5,300+", label: "Qualified clients" },
@@ -1956,7 +1959,7 @@ const departments = [
   { id: "photography", name: "Photography", phone: "+91 83968 50000", topics: "Photo, video and drone shoots" }
 ];
 const careers = {
-  endpoint: "/api/careers.php",
+  endpoint: withBase("/api/careers.php"),
   email: "info@compubrain.com",
   /** "Department you are interested in" — the order shown in the dropdown */
   departments: [
@@ -1981,8 +1984,11 @@ const careers = {
   resumeTypes: ["pdf", "doc", "docx", "jpg", "jpeg", "png"],
   resumeMaxMb: 5
 };
+const recaptcha = {
+  siteKey: "6LfrDbgZAAAAAELYxafcuzlkgVKBiKYE0X-ehR2l"
+};
 const contactForm = {
-  endpoint: "/api/contact.php",
+  endpoint: withBase("/api/contact.php"),
   defaultCountryCode: "+91",
   otpLength: 6
 };
@@ -2426,7 +2432,7 @@ function Footer() {
 }
 const ROBOTS_INDEX = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 const ROBOTS_NOINDEX = "noindex, follow";
-const absoluteUrl = (path) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+const absoluteUrl = (path) => `${CANONICAL_BASE}${path.startsWith("/") ? path : `/${path}`}`;
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function renderHead(meta) {
   const url = absoluteUrl(meta.path);
@@ -2455,8 +2461,8 @@ function renderHead(meta) {
     `<meta name="twitter:image:alt" content="${esc(imageAlt)}" />`
   ].filter(Boolean).join("\n    ");
 }
-const ORG_ID = `${SITE_URL}/#organization`;
-const WEBSITE_ID = `${SITE_URL}/#website`;
+const ORG_ID = `${CANONICAL_BASE}/#organization`;
+const WEBSITE_ID = `${CANONICAL_BASE}/#website`;
 const postalAddress = (o = offices[0]) => ({
   "@type": "PostalAddress",
   streetAddress: `${o.building}, ${o.street}, ${o.locality}`,
@@ -2471,7 +2477,7 @@ function organizationSchema() {
     "@id": ORG_ID,
     name: company.legalName,
     alternateName: company.name,
-    url: `${SITE_URL}/`,
+    url: `${CANONICAL_BASE}/`,
     logo: { "@type": "ImageObject", url: company.logo },
     image: company.ogImage,
     description: company.description,
@@ -2520,7 +2526,7 @@ function websiteSchema() {
   return {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
-    url: `${SITE_URL}/`,
+    url: `${CANONICAL_BASE}/`,
     name: company.name,
     alternateName: company.legalName,
     inLanguage: "en-IN",
@@ -2677,9 +2683,10 @@ function useReveal() {
   }, [pathname]);
 }
 function trackPageView(path, title) {
+  const fullPath = withBase(path);
   window.gtag?.("event", "page_view", {
-    page_location: `${SITE_URL}${path}`,
-    page_path: path,
+    page_location: `${SITE_URL}${fullPath}`,
+    page_path: fullPath,
     page_title: title
   });
 }
@@ -2694,9 +2701,7 @@ function useAnalytics() {
     trackPageView(path, meta?.title ?? document.title);
   }, [pathname, search, meta]);
 }
-const SearchOverlay = lazy(() => import("./assets/SearchOverlay-a8-_chHf.js"));
 function SiteLayout() {
-  const [searchOpen, setSearchOpen] = useState(false);
   useReveal();
   useAnalytics();
   const { hash, pathname } = useLocation();
@@ -2715,17 +2720,6 @@ function SiteLayout() {
     /* @__PURE__ */ jsx(Header, {}),
     /* @__PURE__ */ jsx("main", { id: "main", tabIndex: -1, children: /* @__PURE__ */ jsx(Outlet, {}) }),
     /* @__PURE__ */ jsx(Footer, {}),
-    /* @__PURE__ */ jsx(
-      "button",
-      {
-        type: "button",
-        className: "search-fab",
-        "aria-label": "Search services, products and industries",
-        onClick: () => setSearchOpen(true),
-        children: /* @__PURE__ */ jsx(Search, { size: 26, strokeWidth: 1.4, "aria-hidden": "true" })
-      }
-    ),
-    searchOpen && /* @__PURE__ */ jsx(Suspense, { fallback: null, children: /* @__PURE__ */ jsx(SearchOverlay, { onClose: () => setSearchOpen(false) }) }),
     /* @__PURE__ */ jsx(ScrollRestoration, {})
   ] });
 }
@@ -2746,14 +2740,14 @@ const routes = [
     path: "/",
     Component: SiteLayout,
     children: [
-      { index: true, lazy: page(() => import("./assets/HomePage-Ij4m9B5P.js")) },
-      { path: "services", lazy: page(() => import("./assets/ServicesPage-DDT245EH.js")) },
+      { index: true, lazy: page(() => import("./assets/HomePage-C5k_b3ud.js")) },
+      { path: "services", lazy: page(() => import("./assets/ServicesPage-B4LpDpJa.js")) },
       ...servicesWithPages.map(
         (entry) => ({
           path: `services/${entry.slug}`,
           lazy: async () => {
             const [mod, data] = await Promise.all([
-              import("./assets/ServiceDetailPage-CF-FZE3j.js"),
+              import("./assets/ServiceDetailPage-Bq_PcSBd.js"),
               content(serviceContent, "services", entry.slug)
             ]);
             return {
@@ -2763,12 +2757,12 @@ const routes = [
           }
         })
       ),
-      { path: "products", lazy: page(() => import("./assets/ProductsPage-PVYd8C1O.js")) },
+      { path: "products", lazy: page(() => import("./assets/ProductsPage-CPUqkUgZ.js")) },
       ...saasProducts.map(
         (entry) => ({
           path: `products/${entry.slug}`,
           lazy: async () => {
-            const [mod, data] = await Promise.all([import("./assets/ProductDetailPage-CnsLgVzp.js"), content(saasContent, "saas", entry.slug)]);
+            const [mod, data] = await Promise.all([import("./assets/ProductDetailPage-HK6R1KRW.js"), content(saasContent, "saas", entry.slug)]);
             return {
               Component: () => /* @__PURE__ */ jsx(mod.default, { entry, content: data }),
               handle: { meta: mod.saasMeta(entry, data) }
@@ -2776,13 +2770,13 @@ const routes = [
           }
         })
       ),
-      { path: "industries", lazy: page(() => import("./assets/IndustriesPage-Btfg0HT6.js")) },
+      { path: "industries", lazy: page(() => import("./assets/IndustriesPage-BEdO3X1i.js")) },
       ...industries.map(
         (entry) => ({
           path: `industries/${entry.slug}`,
           lazy: async () => {
             const [mod, data] = await Promise.all([
-              import("./assets/IndustryDetailPage-DQjHAd0s.js"),
+              import("./assets/IndustryDetailPage-Ct7E7IdZ.js"),
               content(industryContent, "industries", entry.slug)
             ]);
             return {
@@ -2792,13 +2786,13 @@ const routes = [
           }
         })
       ),
-      { path: "insights", lazy: page(() => import("./assets/InsightsPage-4pMpajfh.js")) },
-      { path: "about", lazy: page(() => import("./assets/AboutPage-BmAQ4UFw.js")) },
-      { path: "careers", lazy: page(() => import("./assets/CareersPage-BXg2ZqaY.js")) },
-      { path: "contact", lazy: page(() => import("./assets/ContactPage-DRxRfY6z.js")) },
-      { path: "privacy-policy", lazy: page(() => import("./assets/PrivacyPage-CZuDwuEo.js")) },
-      { path: "terms-and-conditions", lazy: page(() => import("./assets/TermsPage-lPj28X4D.js")) },
-      { path: "sitemap", lazy: page(() => import("./assets/SitemapPage-B2-gmho2.js")) },
+      { path: "insights", lazy: page(() => import("./assets/InsightsPage-BiYcUDNT.js")) },
+      { path: "about", lazy: page(() => import("./assets/AboutPage-DuLfL-He.js")) },
+      { path: "careers", lazy: page(() => import("./assets/CareersPage-DnlvvpdE.js")) },
+      { path: "contact", lazy: page(() => import("./assets/ContactPage-CSfJ7Tdr.js")) },
+      { path: "privacy-policy", lazy: page(() => import("./assets/PrivacyPage-D1EWKT8P.js")) },
+      { path: "terms-and-conditions", lazy: page(() => import("./assets/TermsPage-BbHyElem.js")) },
+      { path: "sitemap", lazy: page(() => import("./assets/SitemapPage-BfSzXTDy.js")) },
       { path: "*", lazy: page(() => import("./assets/NotFoundPage-BlmaKdXK.js")) }
     ]
   }
@@ -2820,8 +2814,8 @@ const prerenderPaths = [
   "/sitemap/"
 ];
 async function render(path) {
-  const handler = createStaticHandler(routes);
-  const context = await handler.query(new Request(`https://compubrain.com${path}`));
+  const handler = createStaticHandler(routes, { basename: BASE_ROOT });
+  const context = await handler.query(new Request(`${SITE_URL}${BASE_ROOT}${path}`));
   if (context instanceof Response) throw new Error(`Unexpected redirect while rendering ${path}`);
   const router = createStaticRouter(handler.dataRoutes, context);
   const html = renderToString(
@@ -2834,40 +2828,42 @@ async function render(path) {
 }
 export {
   ArrowRight as A,
-  mapsUrl as B,
-  SocialIcon as C,
+  careers as B,
+  recaptcha as C,
+  CANONICAL_BASE,
+  mapsUrl as D,
   ORG_ID as O,
-  Search as S,
+  SocialIcon as S,
   SITE_URL,
   websiteSchema as a,
   allServices,
-  categoryItems as b,
+  withBase as b,
   createLucideIcon as c,
   childrenOf,
   company,
   coreServices,
-  itemListSchema as d,
+  categoryItems as d,
   departments,
-  breadcrumbSchema as e,
-  waHref as f,
+  itemListSchema as e,
+  breadcrumbSchema as f,
   graph as g,
-  getCore as h,
+  waHref as h,
   images as i,
   industries,
   industryHref,
-  faqSchema as j,
-  serviceSchema as k,
-  softwareSchema as l,
-  industriesPath as m,
+  getCore as j,
+  faqSchema as k,
+  serviceSchema as l,
+  softwareSchema as m,
   metrics,
-  absoluteUrl as n,
+  industriesPath as n,
   organizationSchema as o,
   offices,
   productsPath as p,
   partners,
   prerenderPaths,
-  team as q,
-  clientLogos as r,
+  absoluteUrl as q,
+  team as r,
   render,
   serviceCategories as s,
   saasHref,
@@ -2875,10 +2871,10 @@ export {
   serviceHref,
   socials,
   telHref as t,
-  testimonials as u,
+  clientLogos as u,
   values as v,
   webPageSchema as w,
-  contactForm as x,
+  testimonials as x,
   yearlyThemes as y,
-  careers as z
+  contactForm as z
 };

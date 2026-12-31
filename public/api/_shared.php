@@ -25,6 +25,24 @@ function fail(int $status, string $message, array $extra = []): never
     respond($status, ['ok' => false, 'error' => $message] + $extra);
 }
 
+/**
+ * Finds compubrain-config.php whether the site is at the web root or in a subfolder such as
+ * /beta/. COMPUBRAIN_CONFIG still wins when set.
+ */
+function cb_config_path(): string
+{
+    $dir = __DIR__;
+    for ($i = 0; $i < 8; $i++) {
+        $candidate = $dir . '/compubrain-config.php';
+        if (is_file($candidate)) return $candidate;
+        $parent = dirname($dir);
+        if ($parent === $dir) break;
+        $dir = $parent;
+    }
+    $docRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+    return ($docRoot ? dirname($docRoot) : dirname(__DIR__, 2)) . '/compubrain-config.php';
+}
+
 /** Common request set-up; returns the merged configuration. */
 function boot(): array
 {
@@ -56,8 +74,8 @@ function boot(): array
         // WhatsApp "authentication" templates have a copy-code button that also needs the OTP.
         // Set to false if the otp_verification template has no button.
         'otp_button' => true,
-        'mail_to' => 'info@compubrain.com',          // contact enquiries
-        'careers_mail_to' => 'info@compubrain.com',  // job applications
+        'mail_to' => 'avadh@compubrain.com',          // contact enquiries
+        'careers_mail_to' => 'avadh@compubrain.com',  // job applications
         'mail_from' => 'CompuBrain Website <no-reply@compubrain.com>',
         'otp_ttl' => 300,
         'resend_after' => 30,
@@ -67,8 +85,11 @@ function boot(): array
         // New-enquiry alert on WhatsApp, sent to the team after a verified contact form submission.
         // Template body: Name {{1}} · Phone {{2}} · Email {{3}} · Landing Page {{4}}.
         'notify_template' => 'compubrain_newinquiryv5',
+        // Template body: {{1}} status, {{2}} name, {{3}} phone, {{4}} email, {{5}} page, {{6}} message.
+        'verification_template' => 'compubrain_new_web2',
         'notify_language' => 'en',
         'notify_numbers' => ['+919909979222', '+918805500000'],
+        // 'notify_numbers' => '8396850000',
         'notify_landing' => 'Contact Us',
         // Optional log file for alert API responses (keep it above the web root); '' = PHP error log.
         'notify_log' => '',
@@ -77,8 +98,10 @@ function boot(): array
         'db_username' => 'compubrainnew',
         'db_password' => 'bFyBLsUdExVQgK62',
         'db_database' => 'combri_dbcompubrainnew',
+        // Public base URL for uploaded files (CVs). The database stores the full file URL.
+        'uploads_url' => 'https://compubrain.com',
     ];
-    $configFile = getenv('COMPUBRAIN_CONFIG') ?: dirname(__DIR__, 2) . '/compubrain-config.php';
+    $configFile = getenv('COMPUBRAIN_CONFIG') ?: cb_config_path();
     if (is_file($configFile)) {
         $loaded = require $configFile;
         if (is_array($loaded)) $config = array_merge($config, $loaded);
@@ -88,9 +111,13 @@ function boot(): array
         fail(503, 'Mobile verification is not configured yet. Please call or WhatsApp us instead.');
     }
 
+    // Sessions must be scoped to this deployment's /api/ folder, not the domain root.
+    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/api/'));
+    $cookiePath = rtrim($scriptDir, '/');
+    if ($cookiePath === '' || $cookiePath === '.') $cookiePath = '/';
     session_name('cb_forms');
     session_set_cookie_params([
-        'lifetime' => 0, 'path' => '/api/', 'httponly' => true, 'samesite' => 'Strict',
+        'lifetime' => 0, 'path' => $cookiePath, 'httponly' => true, 'samesite' => 'Strict',
         'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
     ]);
     session_start();
@@ -143,6 +170,70 @@ function is_bot(array $in): bool
     return trim((string) ($in['website'] ?? '')) !== '';
 }
 
+/**
+ * Google reCAPTCHA v3 check for a form submission. Fails (and exits) when the token is missing,
+ * invalid, expired or already used, for another action, or scores below recaptcha_min_score.
+ *
+ * Secret: RECAPTCHA_SECRET environment variable or `recaptcha_secret` in compubrain-config.php (never
+ * in the frontend). Not configured → skipped with a log line, so a missing setting can't take the forms down.
+ * Google unreachable → allowed with a log line (the WhatsApp OTP still has to be passed).
+ */
+function recaptcha_check(array $config, array $in, string $action): void
+{
+    // Local development (`npm run dev` runs PHP's built-in server, never used in production): the site key
+    // is registered for the live domain, so skip unless RECAPTCHA_FORCE=1 is set to test the check locally.
+    if (PHP_SAPI === 'cli-server' && getenv('RECAPTCHA_FORCE') !== '1') return;
+    $secret = (string) (getenv('RECAPTCHA_SECRET') ?: ($config['recaptcha_secret'] ?? ''));
+    if ($secret === '') {
+        error_log("reCAPTCHA skipped for {$action}: recaptcha_secret is not configured");
+        return;
+    }
+    $token = field($in, 'recaptchaToken', 4000);
+    if ($token === '') {
+        fail(400, 'Our spam check could not load. Please refresh the page and try again, or call us instead.', ['recaptcha' => 'missing']);
+    }
+
+    $ch = curl_init('https://www.google.com/recaptcha/api/siteverify');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_TIMEOUT => 6,
+        CURLOPT_POSTFIELDS => http_build_query(['secret' => $secret, 'response' => $token, 'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '']),
+    ]);
+    $raw = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
+    $r = is_string($raw) ? json_decode($raw, true) : null;
+    if ($status !== 200 || !is_array($r)) {
+        error_log("reCAPTCHA verify unreachable for {$action}: HTTP {$status} {$curlError}");
+        return;
+    }
+
+    $codes = array_map('strval', (array) ($r['error-codes'] ?? []));
+    if (($r['success'] ?? false) !== true) {
+        if (in_array('timeout-or-duplicate', $codes, true)) {
+            fail(400, 'The spam check expired. Please submit again.', ['recaptcha' => 'expired']);
+        }
+        if (array_intersect($codes, ['missing-input-secret', 'invalid-input-secret'])) {
+            error_log('reCAPTCHA secret rejected by Google: ' . implode(',', $codes) . ' (check recaptcha_secret)');
+            return; // our configuration problem, not the visitor's
+        }
+        error_log("reCAPTCHA rejected {$action}: " . implode(',', $codes));
+        fail(400, 'We could not confirm this submission. Please refresh the page and try again.', ['recaptcha' => 'failed']);
+    }
+    if (($r['action'] ?? '') !== $action) {
+        error_log("reCAPTCHA action mismatch: expected {$action}, got " . ($r['action'] ?? ''));
+        fail(400, 'We could not confirm this submission. Please refresh the page and try again.', ['recaptcha' => 'failed']);
+    }
+    $min = (float) ($config['recaptcha_min_score'] ?? 0.5);
+    $score = (float) ($r['score'] ?? 0);
+    if ($score < $min) {
+        error_log("reCAPTCHA low score for {$action}: {$score} < {$min}");
+        fail(403, 'This submission looks automated, so we could not accept it. Please try again, or call or WhatsApp us.', ['recaptcha' => 'low_score']);
+    }
+}
+
 /** Sliding-window counter stored in the system temp folder; false when the limit is reached. */
 function allow(string $key, int $limit, int $window = 3600): bool
 {
@@ -166,7 +257,7 @@ function allow(string $key, int $limit, int $window = 3600): bool
  * Sends a 6-digit OTP on WhatsApp and stores its hash in the session under `$scope`
  * (separate scopes keep the contact and careers forms independent). Responds and exits.
  */
-function send_otp(array $config, string $scope, array $p): never
+function send_otp(array $config, string $scope, array $p, ?callable $afterSent = null): never
 {
     $key = "otp_{$scope}";
     $last = (int) ($_SESSION["{$key}_last_sent"] ?? 0);
@@ -201,7 +292,9 @@ function send_otp(array $config, string $scope, array $p): never
         'attempts' => 0,
     ];
     $_SESSION["{$key}_last_sent"] = time();
-    respond(200, ['ok' => true, 'expiresIn' => $config['otp_ttl'], 'resendIn' => $config['resend_after']]);
+    // The callback may add fields to the response (the chat reports how many team alerts went out).
+    $extra = $afterSent !== null ? $afterSent() : null;
+    respond(200, ['ok' => true, 'expiresIn' => $config['otp_ttl'], 'resendIn' => $config['resend_after']] + (is_array($extra) ? $extra : []));
 }
 
 /** Checks the OTP for `$scope`; fails (and exits) unless it matches. A matched code is used up. */
@@ -305,6 +398,210 @@ function notify_team(array $config, array $f): int
     return $reached;
 }
 
+/** Sends the contact OTP status and enquiry details to each configured team number; alert failure never blocks the form. */
+function notify_verification_status(array $config, string $status, array $f = []): int
+{
+    $numbers = array_values(array_filter((array) ($config['notify_numbers'] ?? [])));
+    $template = (string) ($config['verification_template'] ?? '');
+    if (!$numbers || $template === '') {
+        notify_log($config, 'Verification status alert skipped (no recipients or template configured)');
+        return 0;
+    }
+
+    // compubrain_new_web2 body: {{1}} status, {{2}} name, {{3}} phone, {{4}} email,
+    // {{5}} landing page, {{6}} message.
+    $values = $f === [] ? [$status] : [
+        $status,
+        (string) ($f['name'] ?? ''),
+        trim((string) ($f['countryCode'] ?? '') . ' ' . (string) ($f['mobile'] ?? '')),
+        (string) ($f['email'] ?? ''),
+        (string) ($f['page'] ?? ''),
+        (string) ($f['message'] ?? ''),
+    ];
+    $reached = 0;
+    foreach ($numbers as $n) {
+        $digits = preg_replace('/\D/', '', (string) $n);
+        if (strlen($digits) < 10) {
+            notify_log($config, 'Verification status alert skipped (invalid recipient number)');
+            continue;
+        }
+        [$cc, $num] = strlen($digits) === 10
+            ? ['+91', $digits]
+            : ['+' . substr($digits, 0, strlen($digits) - 10), substr($digits, -10)];
+        $r = interakt_send($config, [
+            'countryCode' => $cc,
+            'phoneNumber' => $num,
+            'callbackData' => 'website-contact-verification',
+            'type' => 'Template',
+            'template' => [
+                'name' => $template,
+                'languageCode' => $config['notify_language'],
+                'bodyValues' => $values,
+            ],
+        ]);
+        $masked = $cc . str_repeat('*', 6) . substr($num, -4);
+
+        // If the status template is rejected, still deliver the enquiry with the older alert template.
+        if (!$r['ok'] && $f !== [] && ($config['notify_template'] ?? '') !== '') {
+            $fallback = interakt_send($config, [
+                'countryCode' => $cc,
+                'phoneNumber' => $num,
+                'callbackData' => 'website-contact-alert-fallback',
+                'type' => 'Template',
+                'template' => [
+                    'name' => $config['notify_template'],
+                    'languageCode' => $config['notify_language'],
+                    'bodyValues' => [
+                        (string) ($f['name'] ?? ''),
+                        trim((string) ($f['countryCode'] ?? '') . ' ' . (string) ($f['mobile'] ?? '')),
+                        (string) ($f['email'] ?? ''),
+                        (string) ($f['page'] ?? ''),
+                    ],
+                ],
+            ]);
+            if ($fallback['ok']) {
+                $reached++;
+                notify_log($config, "Verification status ({$status}) primary failed; enquiry fallback sent to {$masked}: HTTP {$fallback['status']} id={$fallback['id']}");
+                continue;
+            }
+            notify_log($config, "Verification status ({$status}) primary failed and fallback FAILED to {$masked}: HTTP {$fallback['status']} {$fallback['detail']}");
+        }
+
+        if ($r['ok']) {
+            $reached++;
+            notify_log($config, "Contact verification status ({$status}) sent to {$masked}: HTTP {$r['status']} id={$r['id']}");
+        } else {
+            notify_log($config, "Contact verification status ({$status}) FAILED to {$masked}: HTTP {$r['status']} {$r['detail']}");
+        }
+    }
+    return $reached;
+}
+
+/** Saves or updates the contact's pending row and returns its id, or false on a database error. */
+function save_pending_submission_to_db(array $config, string $table, array $data, ?int $id = null): int|false
+{
+    $server = (string) ($config['db_server'] ?? '');
+    $user = (string) ($config['db_username'] ?? '');
+    $pass = (string) ($config['db_password'] ?? '');
+    $dbName = (string) ($config['db_database'] ?? '');
+    if ($server === '' || $user === '' || $dbName === '' || !preg_match('/^\w+$/', $table)) return false;
+
+    mysqli_report(MYSQLI_REPORT_OFF);
+    $conn = @mysqli_connect($server, $user, $pass, $dbName);
+    if (!$conn) {
+        error_log('DB connection error: ' . mysqli_connect_error());
+        return false;
+    }
+
+    $columns = [];
+    foreach ($data as $col => $_) {
+        $safeCol = preg_replace('/[^\w]/u', '_', (string) $col);
+        $columns[] = "`{$safeCol}` text NOT NULL";
+    }
+    $createSql = "CREATE TABLE IF NOT EXISTS `{$table}` (
+        `id` int(11) unsigned NOT NULL auto_increment,
+        " . implode(', ', $columns) . ",
+        `verified` varchar(3) NOT NULL DEFAULT 'NO',
+        PRIMARY KEY (`id`)
+    );";
+    if (!mysqli_query($conn, $createSql)) {
+        error_log('Contact pending table creation failed: ' . mysqli_error($conn));
+        mysqli_close($conn);
+        return false;
+    }
+
+    $verifiedColumn = mysqli_query($conn, "SHOW COLUMNS FROM `{$table}` LIKE 'verified'");
+    if (!$verifiedColumn || mysqli_num_rows($verifiedColumn) === 0) {
+        if (!mysqli_query($conn, "ALTER TABLE `{$table}` ADD COLUMN `verified` varchar(3) NOT NULL DEFAULT 'NO'")) {
+            error_log('Contact verified column creation failed: ' . mysqli_error($conn));
+            mysqli_close($conn);
+            return false;
+        }
+    }
+    if ($verifiedColumn) mysqli_free_result($verifiedColumn);
+    // Normalise values written by older versions of the form.
+    mysqli_query($conn, "UPDATE `{$table}` SET `verified` = UPPER(`verified`) WHERE `verified` IN ('yes', 'no')");
+
+    $assignments = [];
+    foreach ($data as $col => $value) {
+        $safeCol = preg_replace('/[^\w]/u', '_', (string) $col);
+        $escaped = mysqli_real_escape_string($conn, (string) $value);
+        $assignments[] = "`{$safeCol}` = '{$escaped}'";
+    }
+
+    if ($id !== null && $id > 0) {
+        $sql = "UPDATE `{$table}` SET " . implode(', ', $assignments) . ", `verified` = 'NO' WHERE `id` = " . (int) $id;
+        $ok = mysqli_query($conn, $sql);
+        $savedId = $ok && mysqli_affected_rows($conn) >= 0 ? $id : false;
+    } else {
+        $cols = [];
+        $vals = [];
+        foreach ($data as $col => $value) {
+            $safeCol = preg_replace('/[^\w]/u', '_', (string) $col);
+            $cols[] = "`{$safeCol}`";
+            $vals[] = "'" . mysqli_real_escape_string($conn, (string) $value) . "'";
+        }
+        $sql = "INSERT INTO `{$table}` (" . implode(', ', $cols) . ", `verified`) VALUES ("
+            . implode(', ', $vals) . ", 'NO')";
+        $ok = mysqli_query($conn, $sql);
+        $savedId = $ok ? (int) mysqli_insert_id($conn) : false;
+    }
+
+    if ($savedId === false) error_log('Contact pending submission save failed: ' . mysqli_error($conn));
+    mysqli_close($conn);
+    return $savedId;
+}
+
+/** Updates the matching pending contact row to verified after a correct OTP. */
+function mark_submission_verified_in_db(array $config, string $table, int $id, array $data): bool
+{
+    $server = (string) ($config['db_server'] ?? '');
+    $user = (string) ($config['db_username'] ?? '');
+    $pass = (string) ($config['db_password'] ?? '');
+    $dbName = (string) ($config['db_database'] ?? '');
+    if ($server === '' || $user === '' || $dbName === '' || $id < 1 || !preg_match('/^\w+$/', $table)) return false;
+
+    mysqli_report(MYSQLI_REPORT_OFF);
+    $conn = @mysqli_connect($server, $user, $pass, $dbName);
+    if (!$conn) {
+        error_log('DB connection error: ' . mysqli_connect_error());
+        return false;
+    }
+
+    $assignments = [];
+    foreach ($data as $col => $value) {
+        $safeCol = preg_replace('/[^\w]/u', '_', (string) $col);
+        $escaped = mysqli_real_escape_string($conn, (string) $value);
+        $assignments[] = "`{$safeCol}` = '{$escaped}'";
+    }
+    $sql = "UPDATE `{$table}` SET " . implode(', ', $assignments)
+        . ", `verified` = 'YES' WHERE `id` = " . (int) $id;
+    $ok = mysqli_query($conn, $sql);
+    if (!$ok || mysqli_affected_rows($conn) < 1) {
+        error_log('Contact verified submission update failed: ' . mysqli_error($conn));
+        $ok = false;
+    }
+    mysqli_close($conn);
+    return $ok;
+}
+
+/** Opens the site database (same credentials as the form tables) with utf8mb4, or returns null. */
+function db_connect(array $config): ?mysqli
+{
+    $server = (string) ($config['db_server'] ?? '');
+    $user = (string) ($config['db_username'] ?? '');
+    $dbName = (string) ($config['db_database'] ?? '');
+    if ($server === '' || $user === '' || $dbName === '') return null;
+    mysqli_report(MYSQLI_REPORT_OFF);
+    $conn = @mysqli_connect($server, $user, (string) ($config['db_password'] ?? ''), $dbName);
+    if (!$conn) {
+        error_log('DB connection error: ' . mysqli_connect_error());
+        return null;
+    }
+    mysqli_set_charset($conn, 'utf8mb4');
+    return $conn;
+}
+
 function header_safe(string $v): string
 {
     return str_replace(["\r", "\n"], ' ', $v);
@@ -345,7 +642,7 @@ function deliver(array $config, string $to, string $subject, string $body, strin
  * Saves verified form submissions to the database matching thankyou.php schema.
  * Stores in both a specific table (e.g. Contact_us_new, Career_new) and `collective_data`.
  */
-function record_submission_to_db(array $config, string $table, array $data, array $collective): bool
+function record_submission_to_db(array $config, string $table, array $data, array $collective, ?int $id = null): bool
 {
     $server = (string) ($config['db_server'] ?? '');
     $user = (string) ($config['db_username'] ?? '');
@@ -364,23 +661,54 @@ function record_submission_to_db(array $config, string $table, array $data, arra
             return false;
         }
 
-        // 1. Create table if not exists & insert into target table
+        // 1. Create table if not exists, ensure the `verified` column exists and save the row.
+        $assignments = [];
         $cols = [];
         $vals = [];
         $createCols = ["`id` int(11) unsigned NOT NULL auto_increment"];
         foreach ($data as $col => $val) {
             $safeCol = preg_replace('/[^\w]/u', '_', (string) $col);
+            $escaped = mysqli_real_escape_string($conn, (string) $val);
             $createCols[] = "`{$safeCol}` text NOT NULL";
             $cols[] = "`{$safeCol}`";
-            $vals[] = "'" . mysqli_real_escape_string($conn, (string) $val) . "'";
+            $vals[] = "'{$escaped}'";
+            $assignments[] = "`{$safeCol}` = '{$escaped}'";
         }
+        $createCols[] = "`verified` varchar(3) NOT NULL DEFAULT 'YES'";
         $createCols[] = "PRIMARY KEY (`id`)";
 
         $createSql = "CREATE TABLE IF NOT EXISTS `{$table}` (" . implode(', ', $createCols) . ");";
-        mysqli_query($conn, $createSql);
+        if (!mysqli_query($conn, $createSql)) {
+            error_log('Submission table creation failed: ' . mysqli_error($conn));
+            mysqli_close($conn);
+            return false;
+        }
 
-        $insertSql = "INSERT INTO `{$table}` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ");";
-        mysqli_query($conn, $insertSql);
+        $verifiedColumn = mysqli_query($conn, "SHOW COLUMNS FROM `{$table}` LIKE 'verified'");
+        if (!$verifiedColumn || mysqli_num_rows($verifiedColumn) === 0) {
+            if (!mysqli_query($conn, "ALTER TABLE `{$table}` ADD COLUMN `verified` varchar(3) NOT NULL DEFAULT 'YES'")) {
+                error_log('Submission verified column creation failed: ' . mysqli_error($conn));
+                mysqli_close($conn);
+                return false;
+            }
+        }
+        if ($verifiedColumn) mysqli_free_result($verifiedColumn);
+        // Normalise values written by older versions of the form.
+        mysqli_query($conn, "UPDATE `{$table}` SET `verified` = UPPER(`verified`) WHERE `verified` IN ('yes', 'no')");
+
+        if ($id !== null && $id > 0) {
+            $assignments[] = "`verified` = 'YES'";
+            $saved = mysqli_query($conn, "UPDATE `{$table}` SET " . implode(', ', $assignments) . " WHERE `id` = " . (int) $id);
+        } else {
+            $cols[] = '`verified`';
+            $vals[] = "'YES'";
+            $saved = mysqli_query($conn, "INSERT INTO `{$table}` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ");");
+        }
+        if (!$saved) {
+            error_log('Submission save failed: ' . mysqli_error($conn));
+            mysqli_close($conn);
+            return false;
+        }
 
         // 2. Collective data table (name, email, phone, page, ip, datetime)
         $collCreate = "CREATE TABLE IF NOT EXISTS `collective_data` (

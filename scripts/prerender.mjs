@@ -6,6 +6,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { withBase } from './deploy-config.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -19,7 +20,7 @@ const bodyFont = assets.find((f) => /poppins-latin-300-normal.*\.woff2$/.test(f)
 if (bodyFont) {
   template = template.replace(
     '<!--app-head-->',
-    `<link rel="preload" href="/assets/${bodyFont}" as="font" type="font/woff2" crossorigin />\n    <!--app-head-->`,
+    `<link rel="preload" href="${withBase(`/assets/${bodyFont}`)}" as="font" type="font/woff2" crossorigin />\n    <!--app-head-->`,
   );
 }
 

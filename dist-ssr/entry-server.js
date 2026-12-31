@@ -1,5 +1,5 @@
 import { jsxs, jsx, Fragment as Fragment$1 } from "react/jsx-runtime";
-import { forwardRef, createElement, Fragment, useState, useEffect, useRef, lazy, Suspense, StrictMode } from "react";
+import { forwardRef, createElement, Fragment, useState, useEffect, useRef, StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { Link, useLocation, NavLink, useMatches, Outlet, ScrollRestoration, createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 /**
@@ -1862,13 +1862,9 @@ function Header() {
 }
 const basePath = "/";
 const siteUrl = "https://compubrain.com";
-const chatApiUrl = "https://agent.compubrain.net.in";
-const chatSiteId = "compubrain";
 const deploy = {
   basePath,
-  siteUrl,
-  chatApiUrl,
-  chatSiteId
+  siteUrl
 };
 const BASE_PATH = deploy.basePath;
 const BASE_ROOT = BASE_PATH.replace(/\/$/, "");
@@ -2434,41 +2430,6 @@ function Footer() {
     ] })
   ] });
 }
-const LOGO = withBase("/white-logo.svg");
-function SearchDock({ onOpen }) {
-  const [value, setValue] = useState("");
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const text = value.trim();
-    onOpen(text || void 0);
-    setValue("");
-  };
-  return /* @__PURE__ */ jsx("div", { className: "search-dock", children: /* @__PURE__ */ jsxs("form", { className: "search-dock__bar", role: "search", onSubmit: handleSubmit, children: [
-    /* @__PURE__ */ jsx("label", { htmlFor: "search-dock-input", className: "visually-hidden", children: "Ask CompuBrain AI or search the site" }),
-    /* @__PURE__ */ jsx(
-      "input",
-      {
-        id: "search-dock-input",
-        type: "text",
-        placeholder: "Ask or Search anything",
-        value,
-        onChange: (e) => setValue(e.target.value),
-        autoComplete: "off",
-        enterKeyHint: "send",
-        maxLength: 500
-      }
-    ),
-    /* @__PURE__ */ jsx(
-      "button",
-      {
-        type: "submit",
-        className: "search-dock__btn",
-        "aria-label": value.trim() ? "Send to CompuBrain AI assistant" : "Open CompuBrain AI assistant and site search",
-        children: /* @__PURE__ */ jsx("span", { className: "search-dock__mono", "aria-hidden": "true", children: /* @__PURE__ */ jsx("img", { src: LOGO, alt: "", width: 22, height: 19, decoding: "async" }) })
-      }
-    )
-  ] }) });
-}
 const ROBOTS_INDEX = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 const ROBOTS_NOINDEX = "noindex, follow";
 const absoluteUrl = (path) => `${CANONICAL_BASE}${path.startsWith("/") ? path : `/${path}`}`;
@@ -2740,9 +2701,7 @@ function useAnalytics() {
     trackPageView(path, meta?.title ?? document.title);
   }, [pathname, search, meta]);
 }
-const SearchOverlay = lazy(() => import("./assets/SearchOverlay-DAJLQ0Tr.js"));
 function SiteLayout() {
-  const [overlay, setOverlay] = useState(null);
   useReveal();
   useAnalytics();
   const { hash, pathname } = useLocation();
@@ -2761,8 +2720,6 @@ function SiteLayout() {
     /* @__PURE__ */ jsx(Header, {}),
     /* @__PURE__ */ jsx("main", { id: "main", tabIndex: -1, children: /* @__PURE__ */ jsx(Outlet, {}) }),
     /* @__PURE__ */ jsx(Footer, {}),
-    /* @__PURE__ */ jsx(SearchDock, { onOpen: (message) => setOverlay({ message }) }),
-    overlay && /* @__PURE__ */ jsx(Suspense, { fallback: null, children: /* @__PURE__ */ jsx(SearchOverlay, { initialMessage: overlay.message, onClose: () => setOverlay(null) }) }),
     /* @__PURE__ */ jsx(ScrollRestoration, {})
   ] });
 }
@@ -2800,7 +2757,7 @@ const routes = [
           }
         })
       ),
-      { path: "products", lazy: page(() => import("./assets/ProductsPage-e5EGgO33.js")) },
+      { path: "products", lazy: page(() => import("./assets/ProductsPage-CPUqkUgZ.js")) },
       ...saasProducts.map(
         (entry) => ({
           path: `products/${entry.slug}`,
@@ -2831,8 +2788,8 @@ const routes = [
       ),
       { path: "insights", lazy: page(() => import("./assets/InsightsPage-BiYcUDNT.js")) },
       { path: "about", lazy: page(() => import("./assets/AboutPage-DuLfL-He.js")) },
-      { path: "careers", lazy: page(() => import("./assets/CareersPage-CfdBu2s3.js")) },
-      { path: "contact", lazy: page(() => import("./assets/ContactPage-DZg3SOPr.js")) },
+      { path: "careers", lazy: page(() => import("./assets/CareersPage-DnlvvpdE.js")) },
+      { path: "contact", lazy: page(() => import("./assets/ContactPage-CSfJ7Tdr.js")) },
       { path: "privacy-policy", lazy: page(() => import("./assets/PrivacyPage-D1EWKT8P.js")) },
       { path: "terms-and-conditions", lazy: page(() => import("./assets/TermsPage-BbHyElem.js")) },
       { path: "sitemap", lazy: page(() => import("./assets/SitemapPage-BfSzXTDy.js")) },
@@ -2875,7 +2832,6 @@ export {
   recaptcha as C,
   CANONICAL_BASE,
   mapsUrl as D,
-  deploy as E,
   ORG_ID as O,
   SocialIcon as S,
   SITE_URL,

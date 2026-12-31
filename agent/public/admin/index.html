@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Monogram Admin</title>
+  <link rel="stylesheet" href="/admin/assets/admin.css">
+  <script src="/admin/assets/admin.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#/tenants"><img src="/v1/monogram-logo.svg" alt="" width="22" height="19"><span>Monogram <b>Admin</b></span></a>
+    <nav class="nav" hidden>
+      <a href="#/tenants" data-nav="tenants">Tenants</a>
+      <a href="#/new" data-nav="new" class="btn btn--primary btn--sm">Register tenant</a>
+      <span class="who"></span>
+      <button type="button" class="btn btn--ghost btn--sm" id="logout">Sign out</button>
+    </nav>
+  </header>
+  <main id="app" aria-live="polite"><p class="muted center">Loading…</p></main>
+  <div class="toast" role="status" hidden></div>
+</body>
+</html>

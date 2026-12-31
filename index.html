@@ -39,6 +39,15 @@
 <body>
   <div id="root"><!--app-html--></div>
   <script type="module" src="/src/entry-client.tsx"></script>
+  <!-- compubrain AI assistant (Monogram) -->
+  <script>
+    window.MonogramConfig = {
+      tenantKey: "pk_9ut9EuXhnNR56oTFNDsWA1q53Q6B",
+      tenantUrl: "https://compubrain.com",
+      monogramUrl: "https://agent.compubrain.net.in"
+    };
+  </script>
+  <script src="https://agent.compubrain.net.in/v1/monogram.js" async></script>
 </body>
 
 </html>

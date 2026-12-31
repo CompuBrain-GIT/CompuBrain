@@ -158,6 +158,8 @@ const RECAPTCHA_SCRIPT = 'https://www.google.com/recaptcha/ https://www.gstatic.
 const RECAPTCHA_FRAME = 'https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/';
 const CHAT_ORIGIN = /^https?:\/\//i.test(deploy.chatApiUrl || '') ? new URL(deploy.chatApiUrl).origin : '';
 // const VOICE_AGENT = 'https://sunai.hypervect.com';
+// Monogram AI assistant: widget script, fonts and icons come from the agent server (index.html loads it).
+const MONOGRAM = 'https://agent.compubrain.net.in';
 const indexHtml = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
 const inlineScripts = [...indexHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
   .filter(([, attributes]) => !/\bsrc\s*=/.test(attributes))
@@ -165,13 +167,13 @@ const inlineScripts = [...indexHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/scri
 const hashes = inlineScripts.map((s) => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`);
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${hashes.join(' ')} ${GA_SCRIPT} ${CLARITY_SCRIPT} ${RECAPTCHA_SCRIPT}`.trim(),
+  `script-src 'self' ${hashes.join(' ')} ${GA_SCRIPT} ${CLARITY_SCRIPT} ${RECAPTCHA_SCRIPT} ${MONOGRAM}`.trim(),
   `frame-src ${RECAPTCHA_FRAME}`,
   // `script-src 'self' ${hashes.join(' ')} ${GA_SCRIPT} ${CLARITY_SCRIPT} ${VOICE_AGENT}`.trim(),
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: ${GA_COLLECT} ${GA_SIGNALS} ${CLARITY_COLLECT}`,
-  "font-src 'self'",
-  `connect-src 'self' ${GA_COLLECT} ${GA_SIGNALS} ${CLARITY_COLLECT}${CHAT_ORIGIN ? ` ${CHAT_ORIGIN}` : ''}`, // *.google.com covers reCAPTCHA
+  `img-src 'self' data: ${GA_COLLECT} ${GA_SIGNALS} ${CLARITY_COLLECT} ${MONOGRAM}`,
+  `font-src 'self' ${MONOGRAM}`,
+  `connect-src 'self' ${GA_COLLECT} ${GA_SIGNALS} ${CLARITY_COLLECT} ${MONOGRAM}${CHAT_ORIGIN && CHAT_ORIGIN !== MONOGRAM ? ` ${CHAT_ORIGIN}` : ''}`, // *.google.com covers reCAPTCHA
   // `connect-src 'self' ${GA_COLLECT} ${CLARITY_COLLECT} ${VOICE_AGENT}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",

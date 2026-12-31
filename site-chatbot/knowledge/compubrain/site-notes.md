@@ -13,7 +13,7 @@ Approach (5 steps): 1 understand the business (goals, customers, numbers); 2 ass
 Ways to work together: full 360-degree digital team; hosting only (domains, servers, email); web design and development; social media retainers; e-marketing and performance campaigns; app and custom software development.
 Values: client value creation, integrity, e-network (serve clients anywhere in the world), stewardship, best people, respect for the individual.
 Awards: CompuBrain does not buy awards or accept paid nominations; client work is its credential.
-Yearly themes: 2024 Inspire. Propel.; 2025 Exemplify. Proliferate.; 2026 Transcend. Command.
+Yearly themes: 2024 Inspire. Propel.; 2025 Exemplify. Proliferate.; 2026 Transcend. Command.; 2027 Cognify. Automate.
 Clients include Zydus Lifesciences, The Arvind Store, Gujarat Cyber Crime, Adani, Piramal, Standard Chartered, Disney+ Hotstar, Future Group, Balaji Wafers, Mamata Group, Sun Builders, Rajoo Engineers, Patang Hotel, KBG Club, Suvidha Projects, Arvind SmartSpaces.
 Technology partners: Meta, AWS, Microsoft, Google, GoDaddy.
 

@@ -9,7 +9,7 @@ import { SocialIcon } from '@/components/ui/SocialIcons';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 export function Footer() {
-  const year = new Date().getFullYear();
+  const year = Math.max(2027, new Date().getFullYear());
   const isHome = useLocation().pathname === '/';
 
   return (

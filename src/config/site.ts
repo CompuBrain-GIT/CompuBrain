@@ -33,7 +33,7 @@ export const company = {
     'CompuBrain Private Limited is a technology consultancy and digital agency headquartered in Ahmedabad, Gujarat, India. Founded in 2006 by Bijoy Patel, it delivers consulting, domains and hosting, website and e-commerce development, performance marketing, SEO, branding, social media, photo and video, and in-house products.',
   foundingYear: 2006,
   founder: 'Bijoy Patel',
-  theme2026: 'Transcend. Command.',
+  theme2027: 'Cognify. Automate.',
   email: 'info@compubrain.com',
   phone: '+91 95121 50000',
   phoneHref: 'tel:+919512150000',
@@ -224,6 +224,7 @@ export const yearlyThemes = [
   ['2024', 'Inspire. Propel.'],
   ['2025', 'Exemplify. Proliferate.'],
   ['2026', 'Transcend. Command.'],
+  ['2027', 'Cognify. Automate.'],
 ] as const;
 
 /** Testimonials published verbatim on the compubrain.com homepage. */
